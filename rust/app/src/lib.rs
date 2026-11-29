@@ -20,8 +20,10 @@ pub mod local;
 pub mod lyrics;
 pub mod media;
 pub mod nodepath;
+pub mod os_crypt;
 pub mod scrobble;
 pub mod settings;
+pub mod webdav;
 
 /// Prefijo del error de un canal sin portar.
 pub const NOT_PORTED: &str = "no portado: ";
@@ -93,6 +95,7 @@ pub struct Ctx {
     pub lyrics: Arc<lyrics::Cache>,
     pub scrobbler: Arc<scrobble::Scrobbler>,
     pub discord: Arc<discord::Discord>,
+    pub webdav: Arc<webdav::WebDav>,
     pub host: Arc<dyn Host>,
 }
 
@@ -112,6 +115,7 @@ impl Ctx {
         let user_data = user_data.as_ref().to_path_buf();
         let settings = settings::Settings::load(&user_data);
         let local = local::Local::load(&user_data);
+        let webdav = webdav::WebDav::load(&user_data);
         Self {
             user_data,
             mock,
@@ -122,6 +126,7 @@ impl Ctx {
             lyrics: Arc::new(lyrics::Cache::default()),
             scrobbler: Arc::new(scrobble::Scrobbler::default()),
             discord: Arc::new(discord::Discord::default()),
+            webdav: Arc::new(webdav),
             host,
         }
     }
@@ -133,8 +138,13 @@ impl Ctx {
 
     /// `tr()` de `src/i18n.js` con el idioma de la interfaz actual.
     pub fn tr(&self, s: &str) -> String {
+        i18n::tr(&self.lang(), s, None)
+    }
+
+    /// `settings.get('uiLanguage') || 'es'`.
+    pub fn lang(&self) -> String {
         let lang = self.settings().get("uiLanguage");
-        i18n::tr(js::truthy_str(&lang).unwrap_or("es"), s, None)
+        js::truthy_str(&lang).unwrap_or("es").to_owned()
     }
 }
 

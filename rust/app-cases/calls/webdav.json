@@ -1,0 +1,25 @@
+{
+  "fakes": { "BITCHORD_WEBDAV_FAKE": "webdav.mjs" },
+  "calls": [
+    ["webdavServers"],
+    ["webdavTracks"],
+    ["webdavTest", { "url": "http://127.0.0.1:47871/dav", "user": "ivan", "pass": "contraseña ñ" }],
+    ["webdavTest", { "url": "http://127.0.0.1:47871/dav/", "user": "ivan", "pass": "mal" }],
+    ["webdavTest", { "url": "http://127.0.0.1:47871/no-existe/", "user": "", "pass": "" }],
+    ["webdavAdd", { "url": "ftp://127.0.0.1/", "user": "", "pass": "" }],
+    ["webdavAdd", { "url": "  http://127.0.0.1:47871/dav  ", "user": "ivan", "pass": "contraseña ñ", "label": "" }],
+    ["webdavAdd", { "url": "http://127.0.0.1:47871/dav", "user": "ivan", "pass": "contraseña ñ", "label": "" }],
+    ["wait", 1500],
+    ["webdavTracks"],
+    ["webdavServers"],
+    ["webdavAdd", { "url": "http://127.0.0.1:47871/pub/", "label": "Público" }],
+    ["wait", 1000],
+    ["webdavRescan"],
+    ["webdavServers"],
+    ["webdavRemove", "w00000002"],
+    ["webdavServers"],
+    ["webdavTracks"],
+    ["webdavRemove", "no-existe"]
+  ],
+  "after": ["webdav-index.json"]
+}

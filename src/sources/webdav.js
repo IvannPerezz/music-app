@@ -13,6 +13,7 @@ let byId = new Map(); // id -> {serverId, url, coverUrl, track}
 let servers = []; // [{id, label, url, user, passEnc}]
 let serversFile = null;
 let scanning = null;
+let seqId = 0;
 
 export function init(userData) {
   indexFile = path.join(userData, 'webdav-index.json');
@@ -40,7 +41,9 @@ export function addServer({ url, user, pass, label }) {
   url = String(url || '').trim();
   if (!/^https?:\/\//i.test(url)) throw new Error(tr('La dirección debe empezar por http:// o https://'));
   if (!url.endsWith('/')) url += '/';
-  const s = { id: 'w' + crypto.randomBytes(4).toString('hex'), url, user: user || '', passEnc: pass ? enc(pass) : '', label: label || new URL(url).host };
+  // (Rama rust-port: con BITCHORD_TEST_SEQ_IDS los ids van en orden, w00000001…, para comparar.)
+  const rid = process.env.BITCHORD_TEST_SEQ_IDS ? String(++seqId).padStart(8, '0') : crypto.randomBytes(4).toString('hex');
+  const s = { id: 'w' + rid, url, user: user || '', passEnc: pass ? enc(pass) : '', label: label || new URL(url).host };
   servers.push(s);
   saveServers();
   return s.id;

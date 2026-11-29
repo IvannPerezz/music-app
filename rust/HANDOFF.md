@@ -10,9 +10,13 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
   carga la barra lateral sin errores y se para en `home` (grupo YouTube).
 - Fallback: 589/744 llamadas grabadas (79,2 %).
 - Letras terminadas (salvo los 3 proveedores que dependen de Spotify y YouTube).
-- Scrobbling y Discord terminados (servidores falsos, ADR-029).
-- Siguiente: **WebDAV** (`src/sources/`), el último grupo de la ola 2. Después, parada de la ola
-  (ADR-005).
+- Ola 2 terminada (Ajustes, Música local, Letras, Scrobbling y Discord, WebDAV): parada de la ola
+  (ADR-005), esperando el visto bueno de Iván para la ola 3.
+- Siguiente (ola 3): Descargas (`src/downloads.js` + `src/mux/` con `rust-anything record`),
+  Spotify y Actualizaciones; Copia de configuración después de Spotify.
+- `os_crypt.rs` (safeStorage) ya está y es compatible con Electron: sirve para `auth.bin`.
+- La comprobación de la interfaz en Tauri (`BITCHORD_UI_CHECK`) abre una ventana: pedir permiso
+  a Iván antes.
 - Servidores falsos: un caso con `"fakes": {"VARIABLE": "script.mjs"}`; el script escribe
   «PORT n» o «VALUE x» y guarda lo recibido en el archivo de argv[2]; `ipc-replay` lo compara.
 - Discord: grabaciones y replay ponen `BITCHORD_DISCORD_PIPE` a una tubería que no existe, para

@@ -75,7 +75,8 @@ for (const name of names) {
   fs.writeFileSync(out, JSON.stringify({ seed: spec.seed || {}, mock, fakes: spec.fakes || {} }) + '\n');
   // BITCHORD_HIDE_WINDOW: la ventana no se muestra (main.js, rama rust-port).
   // BITCHORD_DISCORD_PIPE: nunca el Discord de verdad (src/discord.js), salvo un Discord falso.
-  const env = { ...process.env, BITCHORD_DISCORD_PIPE: 'bitchord-grabacion-sin-discord-', ...fakeEnv, BITCHORD_HIDE_WINDOW: '1', BITCHORD_USERDATA: userData, BITCHORD_RECORD_IPC: out, BITCHORD_TEST_EXPORT: path.join(userData, 'prueba.bitchord') };
+  // BITCHORD_TEST_SEQ_IDS: ids de servidores WebDAV en orden (src/sources/webdav.js).
+  const env = { ...process.env, BITCHORD_DISCORD_PIPE: 'bitchord-grabacion-sin-discord-', BITCHORD_TEST_SEQ_IDS: '1', ...fakeEnv, BITCHORD_HIDE_WINDOW: '1', BITCHORD_USERDATA: userData, BITCHORD_RECORD_IPC: out, BITCHORD_TEST_EXPORT: path.join(userData, 'prueba.bitchord') };
   if (mock) env.BITCHORD_MOCK = '1'; else delete env.BITCHORD_MOCK;
   const app = await _electron.launch({ executablePath: createRequire(import.meta.url)('electron'), args: [root], env });
   const win = await app.firstWindow();

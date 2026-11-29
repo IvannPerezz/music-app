@@ -54,7 +54,7 @@ tests/smoke.mjs`). Estados: `open`, `claimed by <sesión> <fecha>`, `done`, `wai
 | 1 | Ajustes | `settings-get/set/defaults`, `lyrics-providers`, `font-status/import/faces`, `app-relaunch` | `src/settings.js`, `src/fonts.js`, `src/i18n.js` | done (2026-11-29): `ipc-replay` OK en todos (settings-set 54/54, settings-get 22/22, font-faces 11/11…) y `settings.json` igual byte a byte en 3 casos. Los efectos de `settings-set` en otros grupos (Discord, idioma de YouTube, bandeja, carpetas locales) quedan en `Host::settings_changed` para cada grupo. `font-import` sin grabación: cubierto por tests. |
 | 3 | Copia de configuración | `config-export/open/apply` | `src/backup.js` (zip con `fflate`) | open: después de Spotify y portadas, porque su manifiesto cuenta portadas y enlaces de Spotify que crean esos grupos |
 | 2 | Música local | `local-*`, `local-folder-*` | `src/local.js`, `src/playlists.js` (`coverPath`) | done (2026-11-29): `ipc-replay` OK en los 10 canales (local-folders 16/16, local-tracks 3/3, local-details 4/4…) y `local-folders.json` igual; también con los 3 FLAC de Iván (caso privado, sin subir). FLAC y WAV con lectores propios que copian music-metadata (exacto); MP3/M4A/Opus/Ogg con lofty (ADR-027, sin grabaciones); WMA y WebM sin datos técnicos ni etiquetas (lofty no los lee). `local-folder-cover-data` y `local-folder-open` sin grabación. |
-| 2 | WebDAV | `webdav-*` | `src/sources/` | open |
+| 2 | WebDAV | `webdav-*` | `src/sources/webdav.js` | done (2026-11-29): contra un WebDAV falso (`fakes/webdav.mjs`, puerto fijo 47871) los 6 canales OK, las peticiones (con la contraseña descifrada en `Authorization`) y `webdav-index.json` iguales. Contraseñas con `os_crypt.rs`, compatible con `safeStorage` en los dos sentidos (`fixtures/safestorage-check.mjs`). `source()` para el proxy, sin probar. (`src/sources/index.js` y `jiosaavn.js` son del grupo Audio y proxy.) |
 | 2 | Letras | `lyrics`, `spicy-test` | `src/lyrics.js` | done (2026-11-29) salvo `musixmatch`, `spicy` y `youtube`, que esperan a Spotify y YouTube (responden «no portado»). Modo mock: 238/238. lrclib con servidor falso (`fakes/lrclib.mjs`): 12/12, URL incluida. En vivo (sin subir, ADR-029): 124/137; las 13 diferencias son de lrclib, que da 429 a peticiones seguidas. |
 | 2 | Scrobbling y Discord | `listenbrainz-validate`, `lastfm-*`, `player-state` | `src/scrobble.js`, `src/discord.js` | done (2026-11-29): contra servidores falsos (`fakes/scrobble.mjs`, `fakes/discord.mjs`), las 7 peticiones a ListenBrainz, las 7 a Last.fm (firma comprobada), los 24 mensajes a Discord y `settings.json`, iguales y en el mismo orden; los 4 canales OK. Grabaciones y replay nunca usan el Discord de verdad (`BITCHORD_DISCORD_PIPE`). |
 | 3 | Descargas | `downloads`, `download*`, `choose-folder` | `src/downloads.js`, `src/mux/` (con `record`) | open |
@@ -64,6 +64,11 @@ tests/smoke.mjs`). Estados: `open`, `claimed by <sesión> <fecha>`, `done`, `wai
 | 5 | Audio y proxy | `prefetch`, `refresh-stream`, `stream-info`, `proxy-port`, rutas HTTP | `src/proxy.js`, `src/vis-files.js`, `src/automix-files.js` (casos `app record --http`) | open |
 | 5 | Ventana y sistema | bandeja, botones de miniatura, `set-progress`, `open-log`, `open-external` | `main.js` (Win32, `research/electron-to-tauri.md`) | open |
 | 5 | Modo mock | datos de prueba para todos los grupos | `src/mock.js` (ADR-012) | open |
+
+**Parada de la ola 2 (2026-11-29):** Ajustes, Música local, Letras, Scrobbling y Discord y WebDAV
+terminados. `ipc-replay`: 26 de 52 canales grabados portados y todos OK; fallback 371/810 llamadas
+(45,8 %). Lo que queda es YouTube, Spotify, Descargas, Actualizaciones, Copia de configuración y
+Audio y proxy.
 
 Medido el 2026-11-29 tras la ola 1: 35 de 88 canales tienen grabaciones (prueba de humo y 5
 casos de `rust/app-cases/calls/`, 695 llamadas). Fallback: 585/695 llamadas (84,2 %). Los

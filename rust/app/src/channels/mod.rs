@@ -8,6 +8,7 @@ mod app;
 mod fonts;
 pub mod local;
 mod settings;
+mod webdav;
 
 /// Canales con port en Rust. Un canal entra aquí solo cuando sus grabaciones coinciden (o, si no
 /// tiene grabaciones, cuando sus tests cubren cada camino del original).
@@ -37,6 +38,12 @@ pub const PORTED: &[&str] = &[
     "lastfm-begin",
     "lastfm-finish",
     "lastfm-logout",
+    "webdav-servers",
+    "webdav-add",
+    "webdav-test",
+    "webdav-remove",
+    "webdav-tracks",
+    "webdav-rescan",
 ];
 
 fn arg(args: &[Value], i: usize) -> &Value {
@@ -80,6 +87,12 @@ pub async fn handle(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult
                 .set(&serde_json::json!({ "lastfmSession": "", "lastfmUser": "" }));
             Ok(Value::Bool(true))
         }
+        "webdav-servers" => webdav::servers(ctx),
+        "webdav-add" => webdav::add(ctx, args).await,
+        "webdav-test" => webdav::test(ctx, args).await,
+        "webdav-remove" => webdav::remove(ctx, args),
+        "webdav-tracks" => webdav::tracks(ctx),
+        "webdav-rescan" => webdav::rescan(ctx).await,
         _ => return None,
     })
 }

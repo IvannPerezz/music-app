@@ -206,6 +206,8 @@ async fn main() {
         // Nunca el Discord de verdad: una tubería que no existe, salvo que el caso traiga la suya.
         // (ipc-replay no tiene otros hilos leyendo el entorno a la vez.)
         std::env::set_var("BITCHORD_DISCORD_PIPE", "bitchord-replay-sin-discord-");
+        // Ids de servidores WebDAV en orden, como en las grabaciones.
+        std::env::set_var("BITCHORD_TEST_SEQ_IDS", "1");
         // `"fakes": {"VARIABLE": "script.mjs"}`: los mismos servidores falsos que en la grabación.
         let mut fakes: Vec<(String, std::process::Child, PathBuf)> = Vec::new();
         if let Some(Value::Object(f)) = lines.first().and_then(|l| l.get("fakes")) {
