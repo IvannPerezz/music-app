@@ -6,10 +6,16 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
 ## Dónde está el port (2026-11-29)
 
 - Prototipos de ADR-014: los cuatro pasan (`MAP.md`, sección Prototipos).
-- Ola 0 (esqueleto) y ola 1 (Ajustes) terminadas. La interfaz en Tauri carga la barra lateral
-  sin errores y se para en `home` (grupo YouTube).
-- Fallback: 585/695 llamadas grabadas (84,2 %).
-- Siguiente: ola 2 (Música local y WebDAV, Letras, Scrobbling y Discord), en `MAP.md`.
+- Ola 0 (esqueleto), ola 1 (Ajustes) y Música local (ola 2) terminadas. La interfaz en Tauri
+  carga la barra lateral sin errores y se para en `home` (grupo YouTube).
+- Fallback: 589/744 llamadas grabadas (79,2 %).
+- Siguiente: **Letras** (ola 2), según ADR-029. Se leyó `src/lyrics.js`, no hay nada portado:
+  - 12 proveedores HTTP (lrclib, kugou, simpmusic, unison, lyricsplus con carrera de espejos,
+    binilyrics con `norm()` NFD + `\p{L}\p{N}`, netease, betterlyrics, musixmatch y spicy con la
+    sesión de Spotify, youtube con `ytLyrics` de `src/yt.js`) y caché por `proveedor|id`.
+  - En modo mock `lyrics` sale de `src/mock.js`: hay que grabar sin `BITCHORD_MOCK` (ADR-029),
+    y `musixmatch`, `spicy` y `youtube` dependen de Spotify/YouTube (grupos posteriores).
+- Después: Scrobbling y Discord con servidores falsos (ADR-029) y WebDAV.
 
 ## Cómo se trabaja un grupo
 
