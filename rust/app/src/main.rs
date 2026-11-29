@@ -1,0 +1,134 @@
+//! BitChord en Tauri (ADR-001). Ola 0 (ADR-026): ventana, comando `bc`, shim de `window.bc`.
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use bitchord::{dispatch, Ctx};
+use serde_json::{json, Value};
+use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder};
+
+const SHIM: &str = include_str!("shim.js");
+
+/// Canales con sobre `{ok, data, error}` (los de `handle()` en `main.js`).
+#[tauri::command]
+async fn bc(ctx: State<'_, Ctx>, ch: String, args: Vec<Value>) -> Result<Value, String> {
+    let res = dispatch(&ctx, &ch, &args).await;
+    if !bitchord::is_ported(&ch) {
+        eprintln!("[ipc] no portado: {ch}");
+    }
+    Ok(res)
+}
+
+/// Canales que `main.js` registra con `ipcMain.handle` directamente: el valor tal cual.
+#[tauri::command]
+async fn bc_raw(
+    app: AppHandle,
+    ctx: State<'_, Ctx>,
+    ch: String,
+    args: Vec<Value>,
+) -> Result<Value, String> {
+    let win = app.get_webview_window("main");
+    let arg = args.first().cloned().unwrap_or(Value::Null);
+    Ok(match ch.as_str() {
+        "app-info" => json!({
+            "version": env!("CARGO_PKG_VERSION"),
+            "electron": Value::Null,
+            "chrome": Value::Null,
+            "tauri": tauri::VERSION,
+            "userData": ctx.user_data.display().to_string(),
+            "platform": "win32",
+        }),
+        "window-control" => {
+            if let Some(w) = win {
+                match arg.as_str() {
+                    Some("close") => {
+                        let _ = w.close();
+                    }
+                    Some("minimize") => {
+                        let _ = w.minimize();
+                    }
+                    Some("maximize") => {
+                        if w.is_maximized().unwrap_or(false) {
+                            let _ = w.unmaximize();
+                        } else {
+                            let _ = w.maximize();
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            Value::Null
+        }
+        "set-fullscreen" => {
+            let on = arg.as_bool().unwrap_or(false);
+            if let Some(w) = win {
+                let _ = w.set_fullscreen(on);
+            }
+            Value::Bool(on)
+        }
+        _ => {
+            eprintln!("[ipc] no portado (directo): {ch}");
+            Value::Null
+        }
+    })
+}
+
+/// `ipcRenderer.send`: `player-state` y `set-progress`. Sin respuesta.
+#[tauri::command]
+fn bc_send(app: AppHandle, ch: String, arg: Value) {
+    if ch == "set-progress" {
+        let _ = app;
+        // Barra de progreso de la barra de tareas: grupo «ventana» (Win32, research/electron-to-tauri.md).
+    }
+    let _ = arg;
+}
+
+/// Errores de la página, para `BITCHORD_UI_CHECK` (solo en desarrollo).
+const ERRORS_INIT: &str = "window.__bcErrors = []; \
+    window.addEventListener('error', function (e) { window.__bcErrors.push(String(e.message) + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); }); \
+    window.addEventListener('unhandledrejection', function (e) { window.__bcErrors.push('promesa: ' + String((e.reason && e.reason.message) || e.reason)); });";
+
+/// `BITCHORD_UI_CHECK=<archivo>`: a los 5 s escribe en el archivo el estado de la interfaz y sale.
+#[tauri::command]
+fn ui_check_report(app: AppHandle, report: Value) {
+    if let Some(path) = std::env::var_os("BITCHORD_UI_CHECK") {
+        let _ = std::fs::write(path, serde_json::to_vec_pretty(&report).unwrap_or_default());
+    }
+    app.exit(0);
+}
+
+fn main() {
+    let ctx = Ctx::from_env();
+    tauri::Builder::default()
+        .manage(ctx)
+        .setup(|app| {
+            let w = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+                .title("BitChord")
+                .inner_size(1280.0, 820.0)
+                .min_inner_size(900.0, 600.0)
+                .decorations(false)
+                .background_color(tauri::window::Color(0x0d, 0x0d, 0x0f, 0xff))
+                .initialization_script(ERRORS_INIT)
+                .initialization_script(SHIM)
+                .build()?;
+            if std::env::var_os("BITCHORD_UI_CHECK").is_some() {
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+                    let _ = w.eval(
+                        "window.__TAURI__.core.invoke('ui_check_report', { report: { \
+                           bc: typeof window.bc, channels: window.bc ? Object.keys(window.bc).length : 0, \
+                           errors: window.__bcErrors, title: document.title, \
+                           navItems: document.querySelectorAll('#nav-items .nav-item').length, \
+                           greet: (document.querySelector('#home-greet') || {}).textContent || null, \
+                           bodyText: document.body.innerText.slice(0, 300) } });",
+                    );
+                });
+            }
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![bc, bc_raw, bc_send, ui_check_report])
+        .run(tauri::generate_context!())
+        .unwrap_or_else(|e| {
+            eprintln!("[bitchord] error: {e}");
+            std::process::exit(1);
+        });
+}

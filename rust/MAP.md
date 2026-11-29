@@ -42,38 +42,36 @@ antes de portarla. El estado medido está en `PORT_MAP.md` (`rust-anything map -
 | (c) `mediaSession` → controles multimedia de Windows | done (2026-11-29) | Pasa: Windows envió `play`, `pause`, `nexttrack` y `previoustrack` a la página. |
 | (d) BotGuard genera PO tokens desde Tauri | done (2026-11-29) | Pasa. Con `po_token.html` sin cambios en una ventana oculta (origen `http://tauri.localhost`) da tokens de 86 bytes y TTL de 720 min, igual que la app Electron (85–86 bytes, 720 min). Pendiente para la unidad: bloquear la red de la página como hace Electron (`WebResourceRequested`). La prueba funcional no distingue: hoy YTMUSIC sirve el audio a 2,5 MiB con y sin token, y WEB/MWEB no dan URL (`validate.mjs`). |
 
-## Unidades
+## Grupos de canales (ADR-024, ADR-026)
 
-Estados: `open`, `claimed by <sesión> <fecha>`, `done`, `waiting` (esperando una
-investigación o un ADR), `keep` (se queda en JS), `replaced` (no se porta: se sustituye).
+Un grupo está `done` cuando `cargo run --bin ipc-replay` (en `rust/app`) da OK en todos sus
+canales grabados. Casos: `rust/app-cases/ipc/` (ADR-025: `BITCHORD_RECORD_IPC` + `node
+tests/smoke.mjs`). Estados: `open`, `claimed by <sesión> <fecha>`, `done`, `waiting`.
 
-| Ola | Unidad | Estado | Nota |
-| ---: | --- | --- | --- |
-| 0 | `src/vis-files.js` | open | |
-| 0 | `src/automix-files.js` | open | |
-| 0 | `src/discord.js` | open | |
-| 0 | `src/mux/` | open | |
-| 0 | `src/settings.js` | open | |
-| 0 | `src/spotify-match.js` | open | |
-| 0 | `src/potoken.js` | waiting | `research/youtube.md` (ADR-002) |
-| 1 | `src/i18n.js` | open | |
-| 2 | `src/playlists.js` | open | |
-| 2 | `src/fonts.js` | open | |
-| 2 | `src/backup.js` | open | |
-| 2 | `src/auth.js` | waiting | `research/electron-to-tauri.md` (ADR-009) |
-| 2 | `src/scrobble.js` | open | |
-| 2 | `src/spotify-web.js` | open | |
-| 2 | `src/canvas.js` | open | |
-| 2 | `src/sources/` | open | |
-| 2 | `src/yt.js` | waiting | `research/youtube.md` (ADR-002) |
-| 3 | `src/lyrics.js` | open | |
-| 3 | `src/local.js` | open | |
-| 3 | `src/spotify-sync.js` | open | |
-| 4 | `src/downloads.js` | open | |
-| 4 | `src/mock.js` | open | ADR-012 |
-| 5 | `src/proxy.js` | waiting | depende de `src/yt.js` (ADR-010) |
-| 6 | `main.js` | waiting | `research/electron-to-tauri.md` (ADR-001, ADR-008) |
-| - | `preload.cjs` | replaced | shim de Tauri (ADR-008) |
+| Ola | Grupo | Canales | Archivos de origen | Estado |
+| ---: | --- | --- | --- | --- |
+| 0 | Esqueleto | ventana, `bc`/`bc_raw`/`bc_send`, shim, `gpu-start`, `app-info`, `window-control`, `set-fullscreen` | `main.js`, `preload.cjs` | done (2026-11-29) |
+| 1 | Ajustes | `settings-get/set/defaults`, `lyrics-providers`, `font-status/import/faces`, `config-export/open/apply`, `app-relaunch` | `src/settings.js`, `src/fonts.js`, `src/backup.js`, `src/i18n.js` | open |
+| 2 | Música local y WebDAV | `local-*`, `local-folder-*`, `webdav-*` | `src/local.js`, `src/sources/`, `src/playlists.js` | open |
+| 2 | Letras | `lyrics`, `spicy-test` | `src/lyrics.js` | open |
+| 2 | Scrobbling y Discord | `listenbrainz-validate`, `lastfm-*`, `player-state` | `src/scrobble.js`, `src/discord.js` | open |
+| 3 | Descargas | `downloads`, `download*`, `choose-folder` | `src/downloads.js`, `src/mux/` (con `record`) | open |
+| 3 | Spotify | `spotify-*` | `src/spotify-web.js`, `src/spotify-sync.js`, `src/spotify-match.js` | open |
+| 3 | Actualizaciones | `update-*` | `src/updater.js` → `tauri-plugin-updater` (ADR-020) | open |
+| 4 | YouTube | `home`, `search`, `suggestions`, `album`, `playlist`, `artist`, `up-next`, `account*`, `library`, `history`, `rate`, `login*`, `logout`, `yt-*`, `canvas-for` | `src/yt.js`, `src/auth.js`, `src/potoken.js`, `src/canvas.js` (ADR-013, ADR-023) | open |
+| 5 | Audio y proxy | `prefetch`, `refresh-stream`, `stream-info`, `proxy-port`, rutas HTTP | `src/proxy.js`, `src/vis-files.js`, `src/automix-files.js` (casos `app record --http`) | open |
+| 5 | Ventana y sistema | bandeja, botones de miniatura, `set-progress`, `open-log`, `open-external` | `main.js` (Win32, `research/electron-to-tauri.md`) | open |
+| 5 | Modo mock | datos de prueba para todos los grupos | `src/mock.js` (ADR-012) | open |
+
+Medido el 2026-11-29: 33 de 88 canales tienen grabaciones (dos pasadas de la prueba de humo, 628
+llamadas). Fallback: 624/628 llamadas (99,4 %). Los canales sin grabar necesitan casos propios
+antes de portarse (ampliar `tests/smoke.mjs` o grabar a mano en modo mock).
+
+## Archivos que no se portan
+
+| Archivo | Estado | Nota |
+| --- | --- | --- |
+| `preload.cjs` | replaced | shim de Tauri (ADR-008) |
 | - | `loader.js` | replaced | actualizador de Tauri (ADR-003) |
 | - | `scripts/` | replaced | empaquetado de Tauri (ADR-003) |
 | - | `src/login-preload.cjs` | replaced | WebView2 sin disfraz (ADR-023) |

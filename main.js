@@ -267,14 +267,25 @@ app.on('second-instance', () => {
 app.on('before-quit', () => { quitting = true; });
 
 let started = null; // set once the app is ready: the modules loaded and the media server listening
-const wrap = (fn) => async (_e, ...args) => {
-  try { await started; return { ok: true, data: await fn(...args) }; }
+// Port a Rust (rama rust-port, ADR-025): con BITCHORD_RECORD_IPC=<archivo>, cada llamada de
+// canal se añade a ese archivo como una línea JSON {ch, args, res}. Sin la variable no hace nada.
+const IPC_RECORD = process.env.BITCHORD_RECORD_IPC || null;
+const recordIpc = (ch, args, res) => {
+  if (!IPC_RECORD) return;
+  try { fs.appendFileSync(IPC_RECORD, JSON.stringify({ ch, args, res }) + '\n'); }
+  catch (e) { console.error('[ipc-record]', e?.message || e); }
+};
+const wrap = (fn, ch) => async (_e, ...args) => {
+  let res;
+  try { await started; res = { ok: true, data: await fn(...args) }; }
   catch (e) {
     console.error('[ipc]', e?.message || e);
-    return { ok: false, error: String(e?.message || e) };
+    res = { ok: false, error: String(e?.message || e) };
   }
+  recordIpc(ch, args, res);
+  return res;
 };
-const handle = (ch, fn) => ipcMain.handle(ch, wrap(fn));
+const handle = (ch, fn) => ipcMain.handle(ch, wrap(fn, ch));
 
 function applyYtConfig() {
   yt.configure?.({

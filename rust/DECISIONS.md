@@ -196,3 +196,41 @@ si Google lo bloquea más adelante.
 Consequences: La unidad `src/auth.js` cambia de comportamiento a propósito en este punto; los
 demás pasos (esperar a `music.youtube.com`, exigir `SAPISID` o `__Secure-3PAPISID`, guardar la
 cookie) se conservan.
+
+## ADR-024: Comprobar en el borde IPC/HTTP
+Status: accepted (2026-11-29)
+Context: La grabación por funciones de rust-anything (`bridge`/`record`) no sirve para la mayoría
+de unidades del proceso principal: reciben objetos de Node (`res` en `src/vis-files.js` y
+`src/automix-files.js`), funciones (`search` en `src/spotify-match.js`) o tienen efectos (socket
+en `src/discord.js`, archivos en `src/settings.js`). En cambio, los 88 canales IPC pasan por
+`wrap()` en `main.js`, y existen el modo mock y `tests/smoke.mjs`.
+Decision: La prueba principal está en el borde: cada llamada de canal (nombre, argumentos,
+respuesta `{ok,data,error}`) se graba en modo mock y con la prueba de humo, y el servidor local
+con `rust-anything app record --http`. Cada canal o ruta portado tiene que dar la misma respuesta
+(ADR-007), con un test que reproduce las grabaciones contra el backend de Tauri. `bridge`/`record`
+se siguen usando donde encajan (funciones puras: `src/mux/`, partes de `src/lyrics.js`,
+`src/local.js`, `src/spotify-sync.js`…).
+Consequences: Los casos viven en `rust/app-cases/ipc/` y `rust/app-cases/http/`. La tasa de
+fallback se mide por canal: canales grabados que el backend de Tauri aún no responde.
+
+## ADR-025: Registro de llamadas IPC en `wrap()` (solo en `rust-port`)
+Status: accepted (2026-11-29)
+Context: ADR-024 necesita grabar las llamadas reales.
+Decision: `wrap()` en `main.js` escribe cada llamada en un archivo JSONL cuando existe la
+variable `BITCHORD_RECORD_IPC` (ruta del archivo). Sin la variable, no cambia nada. Solo en la
+rama `rust-port`.
+Consequences: `main` no cambia. Al traer `main` a `rust-port` se conserva este cambio.
+
+## ADR-026: Orden de trabajo: esqueleto primero, luego canales por grupos
+Status: accepted (2026-11-29)
+Context: ADR-024 cambia la unidad de trabajo de "archivo de `src/`" a "grupo de canales". No hay
+fallback posible al proceso principal de Electron desde Tauri.
+Decision: Ola 0: esqueleto de la app Tauri (`rust/app`): ventana, comando `bc` con el sobre
+`{ok,data,error}`, shim de `window.bc`, modo mock; la interfaz carga aunque los canales respondan
+«no portado». Olas siguientes: los canales por grupos (ajustes, música local, descargas, letras,
+Spotify, Discord…) y al final YouTube y el proxy. Cada grupo termina cuando sus grabaciones
+coinciden. Los archivos de prueba de `src/mux/` se generan en modo mock si se puede; si no, con
+dos o tres descargas de Iván solo en local, sin subirlas.
+Consequences: La tabla de unidades de `MAP.md` pasa a ser una tabla de grupos de canales. La app
+Tauri no es usable hasta que sus grupos estén portados; Electron sigue siendo la oficial
+(ADR-006).
