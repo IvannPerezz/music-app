@@ -10,10 +10,13 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
   carga la barra lateral sin errores y se para en `home` (grupo YouTube).
 - Fallback: 589/744 llamadas grabadas (79,2 %).
 - Letras terminadas (salvo los 3 proveedores que dependen de Spotify y YouTube).
-- Ola 2 terminada (Ajustes, Música local, Letras, Scrobbling y Discord, WebDAV): parada de la ola
-  (ADR-005), esperando el visto bueno de Iván para la ola 3.
-- Siguiente (ola 3): Descargas (`src/downloads.js` + `src/mux/` con `rust-anything record`),
-  Spotify y Actualizaciones; Copia de configuración después de Spotify.
+- Olas 0 a 2 terminadas. Ola 3: índice de descargas, `mux` y actualizaciones (salvo descargar
+  e instalar de verdad, ADR-020). Spotify, `download` y la copia de configuración dependen de
+  YouTube: pasan a la ola 4.
+- Siguiente: **YouTube** (ola 4, ADR-013: youtubei.js y BotGuard en webviews ocultos, el resto
+  en Rust). Es el grupo más grande; mirar `research/youtube.md` antes.
+- Casos: `"env"` pone variables de entorno; `"$USERDATA"` en los archivos de partida es la
+  carpeta de datos, y `ipc-replay` cambia la grabada por la suya en todo lo comparado.
 - `os_crypt.rs` (safeStorage) ya está y es compatible con Electron: sirve para `auth.bin`.
 - La comprobación de la interfaz en Tauri (`BITCHORD_UI_CHECK`) abre una ventana: pedir permiso
   a Iván antes.

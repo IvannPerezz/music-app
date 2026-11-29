@@ -32,7 +32,9 @@ export function compare(a, b) {
  *  behind sees all of what's new, not just the last one. */
 export async function check(current) {
   if (process.env.BITCHORD_MOCK) return mockCheck(current);
-  const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`, {
+  // (Rama rust-port, ADR-029: BITCHORD_GITHUB_API apunta a un GitHub falso.)
+  const api = process.env.BITCHORD_GITHUB_API || 'https://api.github.com';
+  const r = await fetch(`${api}/repos/${REPO}/releases?per_page=30`, {
     headers: { Accept: 'application/vnd.github+json', 'User-Agent': UA }, signal: AbortSignal.timeout(10000),
   });
   if (r.status === 404) return { available: false, current }; // nothing published yet

@@ -1,0 +1,11 @@
+{
+  "env": { "BITCHORD_MOCK_UPDATE": "1" },
+  "calls": [
+    ["updateInstall"],
+    ["updateCheck"],
+    ["updateInstall"],
+    ["updateDownload"],
+    ["updateCancel"],
+    ["updateInstall"]
+  ]
+}

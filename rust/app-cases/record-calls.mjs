@@ -44,9 +44,12 @@ const names = fs.readdirSync(casesDir).filter((f) => f.endsWith('.json')).map((f
 for (const name of names) {
   const spec = expand(JSON.parse(fs.readFileSync(path.join(casesDir, name + '.json'), 'utf8')));
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'bitchord-calls-'));
+  // "$USERDATA" en el contenido de un archivo de partida: la carpeta de datos (escapada para JSON).
+  // La primera línea la guarda ("userData"); ipc-replay pone la suya en su lugar.
+  const udJson = JSON.stringify(userData).slice(1, -1);
   for (const [f, content] of Object.entries(spec.seed || {})) {
     fs.mkdirSync(path.dirname(path.join(userData, f)), { recursive: true });
-    fs.writeFileSync(path.join(userData, f), content);
+    fs.writeFileSync(path.join(userData, f), String(content).split('$USERDATA').join(udJson));
   }
   const out = path.join(outDir, `calls-${name}.jsonl`);
   // "mock": false graba la app de verdad (con internet), para lo que el modo mock sustituye
@@ -72,11 +75,13 @@ for (const name of names) {
     fakeEnv[name] = value;
     fakeLogs[name] = logFile;
   }
-  fs.writeFileSync(out, JSON.stringify({ seed: spec.seed || {}, mock, fakes: spec.fakes || {} }) + '\n');
+  // "env": variables de entorno de la app en este caso (p. ej. BITCHORD_MOCK_UPDATE).
+  fs.writeFileSync(out, JSON.stringify({ seed: spec.seed || {}, mock, fakes: spec.fakes || {}, env: spec.env || {}, userData }) + '\n');
   // BITCHORD_HIDE_WINDOW: la ventana no se muestra (main.js, rama rust-port).
   // BITCHORD_DISCORD_PIPE: nunca el Discord de verdad (src/discord.js), salvo un Discord falso.
   // BITCHORD_TEST_SEQ_IDS: ids de servidores WebDAV en orden (src/sources/webdav.js).
   const env = { ...process.env, BITCHORD_DISCORD_PIPE: 'bitchord-grabacion-sin-discord-', BITCHORD_TEST_SEQ_IDS: '1', ...fakeEnv, BITCHORD_HIDE_WINDOW: '1', BITCHORD_USERDATA: userData, BITCHORD_RECORD_IPC: out, BITCHORD_TEST_EXPORT: path.join(userData, 'prueba.bitchord') };
+  Object.assign(env, spec.env || {});
   if (mock) env.BITCHORD_MOCK = '1'; else delete env.BITCHORD_MOCK;
   const app = await _electron.launch({ executablePath: createRequire(import.meta.url)('electron'), args: [root], env });
   const win = await app.firstWindow();

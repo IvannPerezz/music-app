@@ -1,0 +1,6 @@
+{
+  "mock": false,
+  "fakes": { "BITCHORD_GITHUB_API": "github.mjs" },
+  "seed": { "settings.json": "{\"discordRpc\":false,\"updateCheck\":false}" },
+  "calls": [["updateCheck"], ["updateCheck"], ["updateCheck"], ["updateCheck"], ["updateCancel"]]
+}

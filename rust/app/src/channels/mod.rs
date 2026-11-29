@@ -5,6 +5,7 @@ use serde_json::Value;
 use crate::{ChannelResult, Ctx};
 
 mod app;
+mod downloads;
 mod fonts;
 pub mod local;
 mod settings;
@@ -44,6 +45,15 @@ pub const PORTED: &[&str] = &[
     "webdav-remove",
     "webdav-tracks",
     "webdav-rescan",
+    "downloads",
+    "download-cancel",
+    "download-remove",
+    "download-show",
+    "choose-folder",
+    "update-check",
+    "update-download",
+    "update-cancel",
+    "update-install",
 ];
 
 fn arg(args: &[Value], i: usize) -> &Value {
@@ -93,6 +103,28 @@ pub async fn handle(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult
         "webdav-remove" => webdav::remove(ctx, args),
         "webdav-tracks" => webdav::tracks(ctx),
         "webdav-rescan" => webdav::rescan(ctx).await,
+        "downloads" => downloads::downloads(ctx),
+        "download-cancel" => downloads::cancel(ctx, args),
+        "download-remove" => downloads::remove(ctx, args),
+        "download-show" => downloads::show(ctx, args),
+        "choose-folder" => downloads::choose_folder(ctx, args),
+        "update-check" => ctx.updater.check(&ctx.version, &ctx.lang(), ctx.mock).await,
+        "update-download" => {
+            let host = ctx.host.clone();
+            let progress = move |got: f64, total: f64| {
+                host.emit("update-progress", &serde_json::json!({ "got": crate::js::num(got), "total": crate::js::num(total) }))
+            };
+            return ctx.updater.download(&ctx.lang(), ctx.mock, progress).await;
+        }
+        "update-cancel" => Ok(Value::Bool(true)),
+        "update-install" => {
+            let r = ctx.updater.install(&ctx.lang(), ctx.mock)?;
+            if r.is_ok() {
+                // El instalador espera a que BitChord se cierre.
+                ctx.host.quit(400);
+            }
+            r.map(|_| Value::Bool(true))
+        }
         _ => return None,
     })
 }

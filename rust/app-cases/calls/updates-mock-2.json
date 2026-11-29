@@ -1,0 +1,4 @@
+{
+  "env": { "BITCHORD_MOCK_UPDATE": "2" },
+  "calls": [["updateCheck"]]
+}

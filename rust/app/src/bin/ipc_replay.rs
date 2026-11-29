@@ -169,20 +169,47 @@ async fn main() {
         let dir = std::env::temp_dir().join(format!("bitchord-replay-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::create_dir_all(&dir);
+        // La carpeta de datos de la grabación ("userData" de la primera línea) pasa a ser la de
+        // aquí en todo lo grabado: respuestas, archivos y peticiones. Va escapada para JSON una vez
+        // (cadenas del .jsonl) o dos (archivos JSON guardados como cadena).
+        let esc = |s: &str| {
+            serde_json::to_string(s)
+                .unwrap_or_default()
+                .trim_matches('"')
+                .to_owned()
+        };
+        let here = dir.display().to_string();
+        let recorded_ud = text
+            .lines()
+            .next()
+            .and_then(|l| serde_json::from_str::<Value>(l).ok())
+            .and_then(|v| v["userData"].as_str().map(str::to_owned));
+        let text = match &recorded_ud {
+            Some(u) if !u.is_empty() => text
+                .replace(&esc(&esc(u)), &esc(&esc(&here)))
+                .replace(&esc(u), &esc(&here)),
+            _ => text,
+        };
         let lines: Vec<Value> = text
             .lines()
             .filter(|l| !l.trim().is_empty())
             .filter_map(|l| serde_json::from_str::<Value>(l).ok())
             .collect();
         // Primera línea opcional `{"seed": {"<archivo>": "<contenido>"}}`: archivos de la carpeta de
-        // datos antes de arrancar (los escribe `record-calls.mjs`).
+        // datos antes de arrancar (los escribe `record-calls.mjs`). "$USERDATA" es la carpeta.
         if let Some(Value::Object(seed)) = lines.first().and_then(|l| l.get("seed")) {
             for (name, content) in seed {
                 let p = dir.join(name);
                 if let Some(parent) = p.parent() {
                     let _ = std::fs::create_dir_all(parent);
                 }
-                let _ = std::fs::write(&p, content.as_str().unwrap_or_default());
+                let _ = std::fs::write(
+                    &p,
+                    content
+                        .as_str()
+                        .unwrap_or_default()
+                        .replace("$USERDATA", &esc(&here)),
+                );
             }
         }
         let mock = lines
@@ -208,6 +235,20 @@ async fn main() {
         std::env::set_var("BITCHORD_DISCORD_PIPE", "bitchord-replay-sin-discord-");
         // Ids de servidores WebDAV en orden, como en las grabaciones.
         std::env::set_var("BITCHORD_TEST_SEQ_IDS", "1");
+        // `"env"`: las variables de entorno del caso (se quitan al acabar).
+        let case_env: Vec<String> = lines
+            .first()
+            .and_then(|l| l.get("env"))
+            .and_then(Value::as_object)
+            .map(|m| {
+                m.iter()
+                    .map(|(k, v)| {
+                        std::env::set_var(k, v.as_str().unwrap_or_default());
+                        k.clone()
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         // `"fakes": {"VARIABLE": "script.mjs"}`: los mismos servidores falsos que en la grabación.
         let mut fakes: Vec<(String, std::process::Child, PathBuf)> = Vec::new();
         if let Some(Value::Object(f)) = lines.first().and_then(|l| l.get("fakes")) {
@@ -357,6 +398,9 @@ async fn main() {
             };
             disk.push((format!("{case}: servidor falso {var}"), verdict));
             std::env::remove_var(&var);
+        }
+        for k in case_env {
+            std::env::remove_var(k);
         }
         let _ = std::fs::remove_dir_all(&dir);
     }

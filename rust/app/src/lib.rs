@@ -12,6 +12,7 @@ use serde_json::{json, Value};
 pub mod channels;
 pub mod collate;
 pub mod discord;
+pub mod downloads;
 pub mod http;
 pub mod i18n;
 pub mod images;
@@ -19,10 +20,12 @@ pub mod js;
 pub mod local;
 pub mod lyrics;
 pub mod media;
+pub mod mux;
 pub mod nodepath;
 pub mod os_crypt;
 pub mod scrobble;
 pub mod settings;
+pub mod updater;
 pub mod webdav;
 
 /// Prefijo del error de un canal sin portar.
@@ -63,6 +66,14 @@ pub trait Host: Send + Sync {
     fn open_external(&self, url: &str) {
         let _ = url;
     }
+    /// `shell.showItemInFolder(p)`.
+    fn show_item_in_folder(&self, p: &str) {
+        let _ = p;
+    }
+    /// `app.quit()` tras `delay_ms`.
+    fn quit(&self, delay_ms: u64) {
+        let _ = delay_ms;
+    }
 }
 
 /// Sin ventanas: los diálogos se cancelan y el reinicio no hace nada.
@@ -96,6 +107,8 @@ pub struct Ctx {
     pub scrobbler: Arc<scrobble::Scrobbler>,
     pub discord: Arc<discord::Discord>,
     pub webdav: Arc<webdav::WebDav>,
+    pub downloads: Arc<downloads::Downloads>,
+    pub updater: Arc<updater::Updater>,
     pub host: Arc<dyn Host>,
 }
 
@@ -116,6 +129,7 @@ impl Ctx {
         let settings = settings::Settings::load(&user_data);
         let local = local::Local::load(&user_data);
         let webdav = webdav::WebDav::load(&user_data);
+        let downloads = downloads::Downloads::load(&user_data);
         Self {
             user_data,
             mock,
@@ -127,6 +141,8 @@ impl Ctx {
             scrobbler: Arc::new(scrobble::Scrobbler::default()),
             discord: Arc::new(discord::Discord::default()),
             webdav: Arc::new(webdav),
+            downloads: Arc::new(downloads),
+            updater: Arc::new(updater::Updater::default()),
             host,
         }
     }
@@ -188,9 +204,20 @@ pub fn send(ctx: &Ctx, ch: &str, arg: &serde_json::Value) {
 /// Resultado de un canal antes de envolverlo.
 pub type ChannelResult = Result<Value, String>;
 
+/// `undefined` como resultado de un canal: el sobre sale sin `data` (`JSON.stringify` la quita).
+pub fn undefined() -> Value {
+    json!({ "$undefined": true })
+}
+
+fn is_undefined(v: &Value) -> bool {
+    v.as_object()
+        .is_some_and(|m| m.len() == 1 && m.get("$undefined") == Some(&Value::Bool(true)))
+}
+
 /// Responde un canal de `window.bc` con el sobre de `wrap()`.
 pub async fn dispatch(ctx: &Ctx, ch: &str, args: &[Value]) -> Value {
     match channels::handle(ctx, ch, args).await {
+        Some(Ok(data)) if is_undefined(&data) => json!({ "ok": true }),
         Some(Ok(data)) => json!({ "ok": true, "data": data }),
         Some(Err(error)) => json!({ "ok": false, "error": error }),
         None => json!({ "ok": false, "error": format!("{NOT_PORTED}{ch}") }),

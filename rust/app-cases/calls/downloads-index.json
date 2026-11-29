@@ -1,0 +1,21 @@
+{
+  "seed": {
+    "settings.json": "{\"downloadDir\":\"$USERDATA\\\\música\"}",
+    "downloads.json": "{\"a1\":{\"id\":\"a1\",\"path\":\"$USERDATA\\\\música\\\\Lúa Vega - Uno.opus\",\"lrc\":\"$USERDATA\\\\música\\\\Lúa Vega - Uno.lrc\",\"format\":\"opus\",\"codec\":\"opus\",\"bitrate\":160,\"size\":10,\"at\":1000,\"offlineThumb\":true,\"track\":{\"id\":\"a1\",\"title\":\"Uno\",\"downloaded\":true}},\"a2\":{\"id\":\"a2\",\"path\":\"$USERDATA\\\\música\\\\B - Dos.m4a\",\"lrc\":null,\"format\":\"m4a\",\"at\":3000,\"offlineThumb\":null,\"track\":{\"id\":\"a2\",\"title\":\"Dos ñ\"}},\"a3\":{\"id\":\"a3\",\"path\":\"$USERDATA\\\\música\\\\falta.opus\",\"at\":2000},\"a4\":{\"id\":\"a4\",\"at\":5000},\"a5\":{\"id\":\"a5\",\"path\":\"$USERDATA\\\\música\\\\Cinco.opus\",\"at\":3000}}",
+    "música/Lúa Vega - Uno.opus": "audio uno",
+    "música/Lúa Vega - Uno.lrc": "[00:01.00]hola",
+    "música/B - Dos.m4a": "audio dos",
+    "música/Cinco.opus": "audio cinco",
+    "covers/a1.jpg": "portada"
+  },
+  "calls": [
+    ["downloads"],
+    ["downloadRemove", "a1"],
+    ["downloads"],
+    ["downloadRemove", "no-existe"],
+    ["downloadCancel", "x"],
+    ["settingsSet", { "downloadDir": "" }],
+    ["downloads"]
+  ],
+  "after": ["downloads.json", "música/Lúa Vega - Uno.opus", "música/Lúa Vega - Uno.lrc", "covers/a1.jpg", "música/B - Dos.m4a"]
+}

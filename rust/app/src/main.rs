@@ -163,6 +163,22 @@ impl bitchord::Host for TauriHost {
         }
     }
 
+    fn quit(&self, delay_ms: u64) {
+        if let Some(app) = self.app.get().cloned() {
+            tauri::async_runtime::spawn(async move {
+                tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+                app.exit(0);
+            });
+        }
+    }
+
+    fn show_item_in_folder(&self, p: &str) {
+        use tauri_plugin_opener::OpenerExt;
+        if let Some(app) = self.app.get() {
+            let _ = app.opener().reveal_item_in_dir(p);
+        }
+    }
+
     fn open_path(&self, p: &str) {
         use tauri_plugin_opener::OpenerExt;
         if let Some(app) = self.app.get() {
