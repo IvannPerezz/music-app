@@ -269,10 +269,16 @@ app.on('before-quit', () => { quitting = true; });
 let started = null; // set once the app is ready: the modules loaded and the media server listening
 // Port a Rust (rama rust-port, ADR-025): con BITCHORD_RECORD_IPC=<archivo>, cada llamada de
 // canal se añade a ese archivo como una línea JSON {ch, args, res}. Sin la variable no hace nada.
+// Los bytes (Uint8Array, Buffer) se guardan como {"$bytes": "<base64>"}, igual que viajan en Tauri.
 const IPC_RECORD = process.env.BITCHORD_RECORD_IPC || null;
+const ipcBytes = (_k, v) => {
+  if (v instanceof Uint8Array) return { $bytes: Buffer.from(v.buffer, v.byteOffset, v.byteLength).toString('base64') };
+  if (v && v.type === 'Buffer' && Array.isArray(v.data)) return { $bytes: Buffer.from(v.data).toString('base64') };
+  return v;
+};
 const recordIpc = (ch, args, res) => {
   if (!IPC_RECORD) return;
-  try { fs.appendFileSync(IPC_RECORD, JSON.stringify({ ch, args, res }) + '\n'); }
+  try { fs.appendFileSync(IPC_RECORD, JSON.stringify({ ch, args, res }, ipcBytes) + '\n'); }
   catch (e) { console.error('[ipc-record]', e?.message || e); }
 };
 const wrap = (fn, ch) => async (_e, ...args) => {

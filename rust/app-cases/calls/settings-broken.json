@@ -1,0 +1,5 @@
+{
+  "seed": { "settings.json": "{ \"crossfade\": 8, roto" },
+  "calls": [["settingsGet"], ["settingsSet", { "crossfade": 2 }]],
+  "after": ["settings.json"]
+}

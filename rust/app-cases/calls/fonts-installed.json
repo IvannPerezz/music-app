@@ -1,0 +1,9 @@
+{
+  "seed": {
+    "fonts/sf-pro-display/SF-PRO-DISPLAY-BOLD.OTF": "no es una fuente de verdad: bytes de prueba",
+    "fonts/sf-pro-display/SFPRODISPLAY-LIGHTITALIC.TTF": "otra ñ",
+    "fonts/sf-pro-display/SF-PRO-DISPLAY-ITALIC.OTF": "no cuenta: sin peso",
+    "fonts/sf-pro-display/leeme.txt": "no cuenta"
+  },
+  "calls": [["fontStatus"], ["fontFaces"]]
+}

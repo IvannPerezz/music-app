@@ -1,0 +1,4 @@
+{
+  "seed": { "settings.json": "{ \"lyricsOrder\": \"lrclib\", \"crossfade\": 9 }" },
+  "calls": [["settingsGet"]]
+}

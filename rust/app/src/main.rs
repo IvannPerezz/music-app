@@ -30,7 +30,7 @@ async fn bc_raw(
     let arg = args.first().cloned().unwrap_or(Value::Null);
     Ok(match ch.as_str() {
         "app-info" => json!({
-            "version": env!("CARGO_PKG_VERSION"),
+            "version": ctx.version,
             "electron": Value::Null,
             "chrome": Value::Null,
             "tauri": tauri::VERSION,
@@ -96,11 +96,54 @@ fn ui_check_report(app: AppHandle, report: Value) {
     app.exit(0);
 }
 
+/// `Host` de la app real: diálogos y reinicio con Tauri.
+struct TauriHost {
+    app: std::sync::OnceLock<AppHandle>,
+}
+
+impl bitchord::Host for TauriHost {
+    fn pick_folder(&self, title: &str) -> Option<std::path::PathBuf> {
+        use tauri_plugin_dialog::DialogExt;
+        let app = self.app.get()?;
+        let mut d = app.dialog().file().set_title(title);
+        if let Some(w) = app.get_webview_window("main") {
+            d = d.set_parent(&w);
+        }
+        d.blocking_pick_folder().and_then(|p| p.into_path().ok())
+    }
+
+    fn relaunch(&self, delay_ms: u64) {
+        if let Some(app) = self.app.get().cloned() {
+            tauri::async_runtime::spawn(async move {
+                tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+                app.restart();
+            });
+        }
+    }
+
+    fn settings_changed(&self, patch: &Value, _before: &Value) {
+        // Cada grupo atiende aquí sus claves cuando se porte: discordRpc, language/region,
+        // uiLanguage (bandeja y botones de miniatura), closeToTray, localFolders/localWatch.
+        // `windowButtons` ya no reinicia: el modo nativo desaparece (ADR-019).
+        if let Some(keys) = patch
+            .as_object()
+            .map(|m| m.keys().cloned().collect::<Vec<_>>())
+        {
+            eprintln!("[settings] cambiado: {}", keys.join(", "));
+        }
+    }
+}
+
 fn main() {
-    let ctx = Ctx::from_env();
+    let host = std::sync::Arc::new(TauriHost {
+        app: std::sync::OnceLock::new(),
+    });
+    let ctx = Ctx::from_env(host.clone());
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .manage(ctx)
-        .setup(|app| {
+        .setup(move |app| {
+            let _ = host.app.set(app.handle().clone());
             let w = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("BitChord")
                 .inner_size(1280.0, 820.0)

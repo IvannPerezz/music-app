@@ -51,7 +51,8 @@ tests/smoke.mjs`). Estados: `open`, `claimed by <sesión> <fecha>`, `done`, `wai
 | Ola | Grupo | Canales | Archivos de origen | Estado |
 | ---: | --- | --- | --- | --- |
 | 0 | Esqueleto | ventana, `bc`/`bc_raw`/`bc_send`, shim, `gpu-start`, `app-info`, `window-control`, `set-fullscreen` | `main.js`, `preload.cjs` | done (2026-11-29) |
-| 1 | Ajustes | `settings-get/set/defaults`, `lyrics-providers`, `font-status/import/faces`, `config-export/open/apply`, `app-relaunch` | `src/settings.js`, `src/fonts.js`, `src/backup.js`, `src/i18n.js` | open |
+| 1 | Ajustes | `settings-get/set/defaults`, `lyrics-providers`, `font-status/import/faces`, `app-relaunch` | `src/settings.js`, `src/fonts.js`, `src/i18n.js` | done (2026-11-29): `ipc-replay` OK en todos (settings-set 54/54, settings-get 22/22, font-faces 11/11…) y `settings.json` igual byte a byte en 3 casos. Los efectos de `settings-set` en otros grupos (Discord, idioma de YouTube, bandeja, carpetas locales) quedan en `Host::settings_changed` para cada grupo. `font-import` sin grabación: cubierto por tests. |
+| 3 | Copia de configuración | `config-export/open/apply` | `src/backup.js` (zip con `fflate`) | open: después de Spotify y portadas, porque su manifiesto cuenta portadas y enlaces de Spotify que crean esos grupos |
 | 2 | Música local y WebDAV | `local-*`, `local-folder-*`, `webdav-*` | `src/local.js`, `src/sources/`, `src/playlists.js` | open |
 | 2 | Letras | `lyrics`, `spicy-test` | `src/lyrics.js` | open |
 | 2 | Scrobbling y Discord | `listenbrainz-validate`, `lastfm-*`, `player-state` | `src/scrobble.js`, `src/discord.js` | open |
@@ -63,9 +64,10 @@ tests/smoke.mjs`). Estados: `open`, `claimed by <sesión> <fecha>`, `done`, `wai
 | 5 | Ventana y sistema | bandeja, botones de miniatura, `set-progress`, `open-log`, `open-external` | `main.js` (Win32, `research/electron-to-tauri.md`) | open |
 | 5 | Modo mock | datos de prueba para todos los grupos | `src/mock.js` (ADR-012) | open |
 
-Medido el 2026-11-29: 33 de 88 canales tienen grabaciones (dos pasadas de la prueba de humo, 628
-llamadas). Fallback: 624/628 llamadas (99,4 %). Los canales sin grabar necesitan casos propios
-antes de portarse (ampliar `tests/smoke.mjs` o grabar a mano en modo mock).
+Medido el 2026-11-29 tras la ola 1: 35 de 88 canales tienen grabaciones (prueba de humo y 5
+casos de `rust/app-cases/calls/`, 695 llamadas). Fallback: 585/695 llamadas (84,2 %). Los
+canales sin grabar necesitan casos propios antes de portarse: un `.json` en
+`rust/app-cases/calls/` y `node rust/app-cases/record-calls.mjs <caso>`.
 
 ## Archivos que no se portan
 

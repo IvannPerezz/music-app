@@ -1,0 +1,14 @@
+{
+  "calls": [
+    ["settingsDefaults"],
+    ["lyricsProviders"],
+    ["settingsSet", { "crossfade": 6, "eqBands": [1, 2], "customThemes": [{ "id": "t1", "name": "Azul ñ ✓ 🎵", "css": ":root { --bg: #102030; }\n" }] }],
+    ["settingsSet", {}],
+    ["settingsSet", null],
+    ["settingsSet", { "localInfo": { "path": true }, "nuevaClave": 0.1, "otra": -2.5e-7, "grande": 12345678901234 }],
+    ["settingsGet"],
+    ["fontStatus"],
+    ["fontFaces"]
+  ],
+  "after": ["settings.json"]
+}

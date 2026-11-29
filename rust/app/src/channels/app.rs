@@ -19,6 +19,12 @@ pub fn gpu_start(ctx: &Ctx) -> ChannelResult {
     }))
 }
 
+/// `app-relaunch`: reinicia la app a los 150 ms y responde `true` antes.
+pub fn relaunch(ctx: &Ctx) -> ChannelResult {
+    ctx.host.relaunch(150);
+    Ok(Value::Bool(true))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -33,7 +39,10 @@ mod tests {
         if let Some(s) = settings {
             std::fs::write(dir.join("settings.json"), s).unwrap_or_default();
         }
-        (Ctx::with_user_data(&dir, true), dir)
+        (
+            Ctx::new(&dir, true, std::sync::Arc::new(crate::NullHost)),
+            dir,
+        )
     }
 
     fn rand_suffix() -> u128 {

@@ -1,0 +1,11 @@
+{
+  "seed": {
+    "settings.json": "{\n  \"uiStyle\": \"glass\",\n  \"windowBounds\": { \"width\": 1300, \"height\": 800, \"x\": 10, \"y\": 20 },\n  \"localInfo\": { \"path\": true, \"extra\": 1 },\n  \"lyricsOrder\": [\"lrclib\", \"ya-no-existe\", \"spicy\", \"youtube\"],\n  \"sidebar\": [{ \"id\": \"queue\", \"on\": true }, { \"id\": \"desconocida\", \"on\": true }, 5, \"home\", { \"id\": \"home\", \"on\": false }],\n  \"crossfade\": 8,\n  \"zzz\": \"al final\"\n}\n"
+  },
+  "calls": [
+    ["settingsGet"],
+    ["settingsSet", { "theme": "t2", "zzz": "cambiado" }],
+    ["settingsGet"]
+  ],
+  "after": ["settings.json"]
+}

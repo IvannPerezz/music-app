@@ -6,10 +6,10 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
 ## Dónde está el port (2026-11-29)
 
 - Prototipos de ADR-014: los cuatro pasan (`MAP.md`, sección Prototipos).
-- Ola 0 (esqueleto) terminada: `rust/app` compila, carga `renderer/` en Tauri con el shim de
-  `window.bc` (`rust/app/src/shim.js`) y se para en el primer canal sin portar (`settings-get`).
-- Fallback: 624/628 llamadas grabadas (99,4 %). Solo `gpu-start` está portado.
-- Siguiente: ola 1, grupo **Ajustes** (`MAP.md`).
+- Ola 0 (esqueleto) y ola 1 (Ajustes) terminadas. La interfaz en Tauri carga la barra lateral
+  sin errores y se para en `home` (grupo YouTube).
+- Fallback: 585/695 llamadas grabadas (84,2 %).
+- Siguiente: ola 2 (Música local y WebDAV, Letras, Scrobbling y Discord), en `MAP.md`.
 
 ## Cómo se trabaja un grupo
 
@@ -26,7 +26,19 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
 Para grabar más casos: `BITCHORD_RECORD_IPC=<archivo.jsonl> node tests/smoke.mjs` desde la raíz
 del repo (necesita `npm ci` y el binario de Electron: `node node_modules/electron/install.js`).
 
+Casos concretos (archivos de partida, llamadas, archivos finales a comparar):
+`rust/app-cases/calls/<caso>.json` y `node rust/app-cases/record-calls.mjs [caso]`. Abre una
+ventana de Electron por caso y la cierra con `taskkill /T` (sin cerrar la ventana, para que
+`windowBounds` no entre en los archivos comparados).
+
+Los bytes viajan como `{"$bytes": "<base64>"}` en los dos sentidos (shim y grabación).
+
 ## Avisos
+
+- `settings-set` con un parche que no es objeto guarda y luego da error (`'discordRpc' in
+  patch`); el port lo hace igual.
+- `tests/check_settings_constants.mjs` compara `DEFAULTS` y `LYRICS_PROVIDERS` de Rust con los
+  de `src/settings.js`: ejecútalo si cambian en `main`.
 
 - El primer `node tests/smoke.mjs` tras instalar falló una vez con `TimeoutError`; la segunda y
   tercera pasada salieron bien.
