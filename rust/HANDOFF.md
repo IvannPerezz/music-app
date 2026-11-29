@@ -9,13 +9,16 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
 - Ola 0 (esqueleto), ola 1 (Ajustes) y Música local (ola 2) terminadas. La interfaz en Tauri
   carga la barra lateral sin errores y se para en `home` (grupo YouTube).
 - Fallback: 589/744 llamadas grabadas (79,2 %).
-- Siguiente: **Letras** (ola 2), según ADR-029. Se leyó `src/lyrics.js`, no hay nada portado:
-  - 12 proveedores HTTP (lrclib, kugou, simpmusic, unison, lyricsplus con carrera de espejos,
-    binilyrics con `norm()` NFD + `\p{L}\p{N}`, netease, betterlyrics, musixmatch y spicy con la
-    sesión de Spotify, youtube con `ytLyrics` de `src/yt.js`) y caché por `proveedor|id`.
-  - En modo mock `lyrics` sale de `src/mock.js`: hay que grabar sin `BITCHORD_MOCK` (ADR-029),
-    y `musixmatch`, `spicy` y `youtube` dependen de Spotify/YouTube (grupos posteriores).
-- Después: Scrobbling y Discord con servidores falsos (ADR-029) y WebDAV.
+- Letras terminadas (salvo los 3 proveedores que dependen de Spotify y YouTube).
+- Siguiente: **Scrobbling y Discord** con servidores falsos (ADR-029), como `fakes/lrclib.mjs`:
+  un caso con `"fakes": {"VARIABLE": "script.mjs"}`, y la variable de la URL en `src/` (solo en
+  esta rama) y en Rust. Después WebDAV.
+
+## Ventanas
+
+Iván no quiere ventanas en pantalla sin avisar. `record-calls.mjs` arranca Electron con
+`BITCHORD_HIDE_WINDOW=1` (en `main.js`, solo en esta rama): la ventana nunca se muestra. La app
+Tauri y `tests/smoke.mjs` sí abren ventana: avisa antes.
 
 ## Cómo se trabaja un grupo
 

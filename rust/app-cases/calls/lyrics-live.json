@@ -1,0 +1,2621 @@
+{
+ "mock": false,
+ "seed": {
+  "settings.json": "{\"discordRpc\":false,\"updateCheck\":false}"
+ },
+ "calls": [
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "dQw4w9WgXcQ",
+    "title": "Never Gonna Give You Up",
+    "artists": [
+     {
+      "name": "Rick Astley",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Whenever You Need Somebody"
+    },
+    "duration": 213
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "dQw4w9WgXcQ",
+    "title": "Never Gonna Give You Up",
+    "artists": [
+     {
+      "name": "Rick Astley",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Whenever You Need Somebody"
+    },
+    "duration": 213
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "dQw4w9WgXcQ",
+    "title": "Never Gonna Give You Up",
+    "artists": [
+     {
+      "name": "Rick Astley",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Whenever You Need Somebody"
+    },
+    "duration": 213
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "dQw4w9WgXcQ",
+    "title": "Never Gonna Give You Up",
+    "artists": [
+     {
+      "name": "Rick Astley",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Whenever You Need Somebody"
+    },
+    "duration": 213
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "dQw4w9WgXcQ",
+    "title": "Never Gonna Give You Up",
+    "artists": [
+     {
+      "name": "Rick Astley",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Whenever You Need Somebody"
+    },
+    "duration": 213
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "dQw4w9WgXcQ",
+    "title": "Never Gonna Give You Up",
+    "artists": [
+     {
+      "name": "Rick Astley",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Whenever You Need Somebody"
+    },
+    "duration": 213
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "dQw4w9WgXcQ",
+    "title": "Never Gonna Give You Up",
+    "artists": [
+     {
+      "name": "Rick Astley",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Whenever You Need Somebody"
+    },
+    "duration": 213
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "dQw4w9WgXcQ",
+    "title": "Never Gonna Give You Up",
+    "artists": [
+     {
+      "name": "Rick Astley",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Whenever You Need Somebody"
+    },
+    "duration": 213
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "dQw4w9WgXcQ",
+    "title": "Never Gonna Give You Up",
+    "artists": [
+     {
+      "name": "Rick Astley",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Whenever You Need Somebody"
+    },
+    "duration": 213
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "kJQP7kiw5Fk",
+    "title": "Despacito (Official Video)",
+    "artists": [
+     {
+      "name": "Luis Fonsi",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "VIDA"
+    },
+    "duration": 281
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "kJQP7kiw5Fk",
+    "title": "Despacito (Official Video)",
+    "artists": [
+     {
+      "name": "Luis Fonsi",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "VIDA"
+    },
+    "duration": 281
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "kJQP7kiw5Fk",
+    "title": "Despacito (Official Video)",
+    "artists": [
+     {
+      "name": "Luis Fonsi",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "VIDA"
+    },
+    "duration": 281
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "kJQP7kiw5Fk",
+    "title": "Despacito (Official Video)",
+    "artists": [
+     {
+      "name": "Luis Fonsi",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "VIDA"
+    },
+    "duration": 281
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "kJQP7kiw5Fk",
+    "title": "Despacito (Official Video)",
+    "artists": [
+     {
+      "name": "Luis Fonsi",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "VIDA"
+    },
+    "duration": 281
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "kJQP7kiw5Fk",
+    "title": "Despacito (Official Video)",
+    "artists": [
+     {
+      "name": "Luis Fonsi",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "VIDA"
+    },
+    "duration": 281
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "kJQP7kiw5Fk",
+    "title": "Despacito (Official Video)",
+    "artists": [
+     {
+      "name": "Luis Fonsi",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "VIDA"
+    },
+    "duration": 281
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "kJQP7kiw5Fk",
+    "title": "Despacito (Official Video)",
+    "artists": [
+     {
+      "name": "Luis Fonsi",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "VIDA"
+    },
+    "duration": 281
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "kJQP7kiw5Fk",
+    "title": "Despacito (Official Video)",
+    "artists": [
+     {
+      "name": "Luis Fonsi",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "VIDA"
+    },
+    "duration": 281
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "9bZkp7q19f0",
+    "title": "Gangnam Style",
+    "artists": [
+     {
+      "name": "PSY",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 252
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "9bZkp7q19f0",
+    "title": "Gangnam Style",
+    "artists": [
+     {
+      "name": "PSY",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 252
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "9bZkp7q19f0",
+    "title": "Gangnam Style",
+    "artists": [
+     {
+      "name": "PSY",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 252
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "9bZkp7q19f0",
+    "title": "Gangnam Style",
+    "artists": [
+     {
+      "name": "PSY",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 252
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "9bZkp7q19f0",
+    "title": "Gangnam Style",
+    "artists": [
+     {
+      "name": "PSY",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 252
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "9bZkp7q19f0",
+    "title": "Gangnam Style",
+    "artists": [
+     {
+      "name": "PSY",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 252
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "9bZkp7q19f0",
+    "title": "Gangnam Style",
+    "artists": [
+     {
+      "name": "PSY",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 252
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "9bZkp7q19f0",
+    "title": "Gangnam Style",
+    "artists": [
+     {
+      "name": "PSY",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 252
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "9bZkp7q19f0",
+    "title": "Gangnam Style",
+    "artists": [
+     {
+      "name": "PSY",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 252
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "fJ9rUzIMcZQ",
+    "title": "Bohemian Rhapsody (Remastered 2011)",
+    "artists": [
+     {
+      "name": "Queen",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "A Night At The Opera"
+    },
+    "duration": 355
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "fJ9rUzIMcZQ",
+    "title": "Bohemian Rhapsody (Remastered 2011)",
+    "artists": [
+     {
+      "name": "Queen",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "A Night At The Opera"
+    },
+    "duration": 355
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "fJ9rUzIMcZQ",
+    "title": "Bohemian Rhapsody (Remastered 2011)",
+    "artists": [
+     {
+      "name": "Queen",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "A Night At The Opera"
+    },
+    "duration": 355
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "fJ9rUzIMcZQ",
+    "title": "Bohemian Rhapsody (Remastered 2011)",
+    "artists": [
+     {
+      "name": "Queen",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "A Night At The Opera"
+    },
+    "duration": 355
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "fJ9rUzIMcZQ",
+    "title": "Bohemian Rhapsody (Remastered 2011)",
+    "artists": [
+     {
+      "name": "Queen",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "A Night At The Opera"
+    },
+    "duration": 355
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "fJ9rUzIMcZQ",
+    "title": "Bohemian Rhapsody (Remastered 2011)",
+    "artists": [
+     {
+      "name": "Queen",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "A Night At The Opera"
+    },
+    "duration": 355
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "fJ9rUzIMcZQ",
+    "title": "Bohemian Rhapsody (Remastered 2011)",
+    "artists": [
+     {
+      "name": "Queen",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "A Night At The Opera"
+    },
+    "duration": 355
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "fJ9rUzIMcZQ",
+    "title": "Bohemian Rhapsody (Remastered 2011)",
+    "artists": [
+     {
+      "name": "Queen",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "A Night At The Opera"
+    },
+    "duration": 355
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "fJ9rUzIMcZQ",
+    "title": "Bohemian Rhapsody (Remastered 2011)",
+    "artists": [
+     {
+      "name": "Queen",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "A Night At The Opera"
+    },
+    "duration": 355
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "hTWKbfoikeg",
+    "title": "Smells Like Teen Spirit",
+    "artists": [
+     {
+      "name": "Nirvana",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Nevermind"
+    },
+    "duration": 301
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "hTWKbfoikeg",
+    "title": "Smells Like Teen Spirit",
+    "artists": [
+     {
+      "name": "Nirvana",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Nevermind"
+    },
+    "duration": 301
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "hTWKbfoikeg",
+    "title": "Smells Like Teen Spirit",
+    "artists": [
+     {
+      "name": "Nirvana",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Nevermind"
+    },
+    "duration": 301
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "hTWKbfoikeg",
+    "title": "Smells Like Teen Spirit",
+    "artists": [
+     {
+      "name": "Nirvana",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Nevermind"
+    },
+    "duration": 301
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "hTWKbfoikeg",
+    "title": "Smells Like Teen Spirit",
+    "artists": [
+     {
+      "name": "Nirvana",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Nevermind"
+    },
+    "duration": 301
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "hTWKbfoikeg",
+    "title": "Smells Like Teen Spirit",
+    "artists": [
+     {
+      "name": "Nirvana",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Nevermind"
+    },
+    "duration": 301
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "hTWKbfoikeg",
+    "title": "Smells Like Teen Spirit",
+    "artists": [
+     {
+      "name": "Nirvana",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Nevermind"
+    },
+    "duration": 301
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "hTWKbfoikeg",
+    "title": "Smells Like Teen Spirit",
+    "artists": [
+     {
+      "name": "Nirvana",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Nevermind"
+    },
+    "duration": 301
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "hTWKbfoikeg",
+    "title": "Smells Like Teen Spirit",
+    "artists": [
+     {
+      "name": "Nirvana",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Nevermind"
+    },
+    "duration": 301
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "JGwWNGJdvx8",
+    "title": "Shape of You",
+    "artists": [
+     {
+      "name": "Ed Sheeran",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "÷ (Deluxe)"
+    },
+    "duration": 263
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "JGwWNGJdvx8",
+    "title": "Shape of You",
+    "artists": [
+     {
+      "name": "Ed Sheeran",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "÷ (Deluxe)"
+    },
+    "duration": 263
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "JGwWNGJdvx8",
+    "title": "Shape of You",
+    "artists": [
+     {
+      "name": "Ed Sheeran",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "÷ (Deluxe)"
+    },
+    "duration": 263
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "JGwWNGJdvx8",
+    "title": "Shape of You",
+    "artists": [
+     {
+      "name": "Ed Sheeran",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "÷ (Deluxe)"
+    },
+    "duration": 263
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "JGwWNGJdvx8",
+    "title": "Shape of You",
+    "artists": [
+     {
+      "name": "Ed Sheeran",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "÷ (Deluxe)"
+    },
+    "duration": 263
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "JGwWNGJdvx8",
+    "title": "Shape of You",
+    "artists": [
+     {
+      "name": "Ed Sheeran",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "÷ (Deluxe)"
+    },
+    "duration": 263
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "JGwWNGJdvx8",
+    "title": "Shape of You",
+    "artists": [
+     {
+      "name": "Ed Sheeran",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "÷ (Deluxe)"
+    },
+    "duration": 263
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "JGwWNGJdvx8",
+    "title": "Shape of You",
+    "artists": [
+     {
+      "name": "Ed Sheeran",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "÷ (Deluxe)"
+    },
+    "duration": 263
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "JGwWNGJdvx8",
+    "title": "Shape of You",
+    "artists": [
+     {
+      "name": "Ed Sheeran",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "÷ (Deluxe)"
+    },
+    "duration": 263
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "60ItHLz5WEA",
+    "title": "Faded",
+    "artists": [
+     {
+      "name": "Alan Walker - Topic",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 212
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "60ItHLz5WEA",
+    "title": "Faded",
+    "artists": [
+     {
+      "name": "Alan Walker - Topic",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 212
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "60ItHLz5WEA",
+    "title": "Faded",
+    "artists": [
+     {
+      "name": "Alan Walker - Topic",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 212
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "60ItHLz5WEA",
+    "title": "Faded",
+    "artists": [
+     {
+      "name": "Alan Walker - Topic",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 212
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "60ItHLz5WEA",
+    "title": "Faded",
+    "artists": [
+     {
+      "name": "Alan Walker - Topic",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 212
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "60ItHLz5WEA",
+    "title": "Faded",
+    "artists": [
+     {
+      "name": "Alan Walker - Topic",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 212
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "60ItHLz5WEA",
+    "title": "Faded",
+    "artists": [
+     {
+      "name": "Alan Walker - Topic",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 212
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "60ItHLz5WEA",
+    "title": "Faded",
+    "artists": [
+     {
+      "name": "Alan Walker - Topic",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 212
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "60ItHLz5WEA",
+    "title": "Faded",
+    "artists": [
+     {
+      "name": "Alan Walker - Topic",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 212
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockbailando",
+    "title": "Bailando",
+    "artists": [
+     {
+      "name": "Enrique Iglesias",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "SEX AND LOVE"
+    },
+    "duration": 243
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockbailando",
+    "title": "Bailando",
+    "artists": [
+     {
+      "name": "Enrique Iglesias",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "SEX AND LOVE"
+    },
+    "duration": 243
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockbailando",
+    "title": "Bailando",
+    "artists": [
+     {
+      "name": "Enrique Iglesias",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "SEX AND LOVE"
+    },
+    "duration": 243
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockbailando",
+    "title": "Bailando",
+    "artists": [
+     {
+      "name": "Enrique Iglesias",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "SEX AND LOVE"
+    },
+    "duration": 243
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockbailando",
+    "title": "Bailando",
+    "artists": [
+     {
+      "name": "Enrique Iglesias",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "SEX AND LOVE"
+    },
+    "duration": 243
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockbailando",
+    "title": "Bailando",
+    "artists": [
+     {
+      "name": "Enrique Iglesias",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "SEX AND LOVE"
+    },
+    "duration": 243
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockbailando",
+    "title": "Bailando",
+    "artists": [
+     {
+      "name": "Enrique Iglesias",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "SEX AND LOVE"
+    },
+    "duration": 243
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockbailando",
+    "title": "Bailando",
+    "artists": [
+     {
+      "name": "Enrique Iglesias",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "SEX AND LOVE"
+    },
+    "duration": 243
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockbailando",
+    "title": "Bailando",
+    "artists": [
+     {
+      "name": "Enrique Iglesias",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "SEX AND LOVE"
+    },
+    "duration": 243
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockmigente",
+    "title": "Mi Gente",
+    "artists": [
+     {
+      "name": "J Balvin",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 189
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockmigente",
+    "title": "Mi Gente",
+    "artists": [
+     {
+      "name": "J Balvin",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 189
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockmigente",
+    "title": "Mi Gente",
+    "artists": [
+     {
+      "name": "J Balvin",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 189
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockmigente",
+    "title": "Mi Gente",
+    "artists": [
+     {
+      "name": "J Balvin",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 189
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockmigente",
+    "title": "Mi Gente",
+    "artists": [
+     {
+      "name": "J Balvin",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 189
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockmigente",
+    "title": "Mi Gente",
+    "artists": [
+     {
+      "name": "J Balvin",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 189
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockmigente",
+    "title": "Mi Gente",
+    "artists": [
+     {
+      "name": "J Balvin",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 189
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockmigente",
+    "title": "Mi Gente",
+    "artists": [
+     {
+      "name": "J Balvin",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 189
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockmigente",
+    "title": "Mi Gente",
+    "artists": [
+     {
+      "name": "J Balvin",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 189
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockgasolina",
+    "title": "Gasolina",
+    "artists": [
+     {
+      "name": "Daddy Yankee",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Barrio Fino"
+    },
+    "duration": 192
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockgasolina",
+    "title": "Gasolina",
+    "artists": [
+     {
+      "name": "Daddy Yankee",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Barrio Fino"
+    },
+    "duration": 192
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockgasolina",
+    "title": "Gasolina",
+    "artists": [
+     {
+      "name": "Daddy Yankee",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Barrio Fino"
+    },
+    "duration": 192
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockgasolina",
+    "title": "Gasolina",
+    "artists": [
+     {
+      "name": "Daddy Yankee",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Barrio Fino"
+    },
+    "duration": 192
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockgasolina",
+    "title": "Gasolina",
+    "artists": [
+     {
+      "name": "Daddy Yankee",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Barrio Fino"
+    },
+    "duration": 192
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockgasolina",
+    "title": "Gasolina",
+    "artists": [
+     {
+      "name": "Daddy Yankee",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Barrio Fino"
+    },
+    "duration": 192
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockgasolina",
+    "title": "Gasolina",
+    "artists": [
+     {
+      "name": "Daddy Yankee",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Barrio Fino"
+    },
+    "duration": 192
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockgasolina",
+    "title": "Gasolina",
+    "artists": [
+     {
+      "name": "Daddy Yankee",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Barrio Fino"
+    },
+    "duration": 192
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockgasolina",
+    "title": "Gasolina",
+    "artists": [
+     {
+      "name": "Daddy Yankee",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Barrio Fino"
+    },
+    "duration": 192
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockdynamite",
+    "title": "Dynamite",
+    "artists": [
+     {
+      "name": "BTS",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "BE"
+    },
+    "duration": 199
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockdynamite",
+    "title": "Dynamite",
+    "artists": [
+     {
+      "name": "BTS",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "BE"
+    },
+    "duration": 199
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockdynamite",
+    "title": "Dynamite",
+    "artists": [
+     {
+      "name": "BTS",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "BE"
+    },
+    "duration": 199
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockdynamite",
+    "title": "Dynamite",
+    "artists": [
+     {
+      "name": "BTS",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "BE"
+    },
+    "duration": 199
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockdynamite",
+    "title": "Dynamite",
+    "artists": [
+     {
+      "name": "BTS",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "BE"
+    },
+    "duration": 199
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockdynamite",
+    "title": "Dynamite",
+    "artists": [
+     {
+      "name": "BTS",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "BE"
+    },
+    "duration": 199
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockdynamite",
+    "title": "Dynamite",
+    "artists": [
+     {
+      "name": "BTS",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "BE"
+    },
+    "duration": 199
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockdynamite",
+    "title": "Dynamite",
+    "artists": [
+     {
+      "name": "BTS",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "BE"
+    },
+    "duration": 199
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockdynamite",
+    "title": "Dynamite",
+    "artists": [
+     {
+      "name": "BTS",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "BE"
+    },
+    "duration": 199
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocklemon",
+    "title": "Lemon",
+    "artists": [
+     {
+      "name": "米津玄師",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "STRAY SHEEP"
+    },
+    "duration": 255
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocklemon",
+    "title": "Lemon",
+    "artists": [
+     {
+      "name": "米津玄師",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "STRAY SHEEP"
+    },
+    "duration": 255
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocklemon",
+    "title": "Lemon",
+    "artists": [
+     {
+      "name": "米津玄師",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "STRAY SHEEP"
+    },
+    "duration": 255
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocklemon",
+    "title": "Lemon",
+    "artists": [
+     {
+      "name": "米津玄師",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "STRAY SHEEP"
+    },
+    "duration": 255
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocklemon",
+    "title": "Lemon",
+    "artists": [
+     {
+      "name": "米津玄師",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "STRAY SHEEP"
+    },
+    "duration": 255
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocklemon",
+    "title": "Lemon",
+    "artists": [
+     {
+      "name": "米津玄師",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "STRAY SHEEP"
+    },
+    "duration": 255
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocklemon",
+    "title": "Lemon",
+    "artists": [
+     {
+      "name": "米津玄師",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "STRAY SHEEP"
+    },
+    "duration": 255
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocklemon",
+    "title": "Lemon",
+    "artists": [
+     {
+      "name": "米津玄師",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "STRAY SHEEP"
+    },
+    "duration": 255
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocklemon",
+    "title": "Lemon",
+    "artists": [
+     {
+      "name": "米津玄師",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "STRAY SHEEP"
+    },
+    "duration": 255
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockhotel",
+    "title": "Hotel California (2013 Remaster)",
+    "artists": [
+     {
+      "name": "Eagles",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Hotel California"
+    },
+    "duration": 391
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockhotel",
+    "title": "Hotel California (2013 Remaster)",
+    "artists": [
+     {
+      "name": "Eagles",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Hotel California"
+    },
+    "duration": 391
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockhotel",
+    "title": "Hotel California (2013 Remaster)",
+    "artists": [
+     {
+      "name": "Eagles",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Hotel California"
+    },
+    "duration": 391
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockhotel",
+    "title": "Hotel California (2013 Remaster)",
+    "artists": [
+     {
+      "name": "Eagles",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Hotel California"
+    },
+    "duration": 391
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockhotel",
+    "title": "Hotel California (2013 Remaster)",
+    "artists": [
+     {
+      "name": "Eagles",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Hotel California"
+    },
+    "duration": 391
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockhotel",
+    "title": "Hotel California (2013 Remaster)",
+    "artists": [
+     {
+      "name": "Eagles",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Hotel California"
+    },
+    "duration": 391
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockhotel",
+    "title": "Hotel California (2013 Remaster)",
+    "artists": [
+     {
+      "name": "Eagles",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Hotel California"
+    },
+    "duration": 391
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockhotel",
+    "title": "Hotel California (2013 Remaster)",
+    "artists": [
+     {
+      "name": "Eagles",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Hotel California"
+    },
+    "duration": 391
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockhotel",
+    "title": "Hotel California (2013 Remaster)",
+    "artists": [
+     {
+      "name": "Eagles",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Hotel California"
+    },
+    "duration": 391
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockclair",
+    "title": "Clair de lune",
+    "artists": [
+     {
+      "name": "Claude Debussy",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 300
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockclair",
+    "title": "Clair de lune",
+    "artists": [
+     {
+      "name": "Claude Debussy",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 300
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockclair",
+    "title": "Clair de lune",
+    "artists": [
+     {
+      "name": "Claude Debussy",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 300
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockclair",
+    "title": "Clair de lune",
+    "artists": [
+     {
+      "name": "Claude Debussy",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 300
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockclair",
+    "title": "Clair de lune",
+    "artists": [
+     {
+      "name": "Claude Debussy",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 300
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockclair",
+    "title": "Clair de lune",
+    "artists": [
+     {
+      "name": "Claude Debussy",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 300
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockclair",
+    "title": "Clair de lune",
+    "artists": [
+     {
+      "name": "Claude Debussy",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 300
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockclair",
+    "title": "Clair de lune",
+    "artists": [
+     {
+      "name": "Claude Debussy",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 300
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mockclair",
+    "title": "Clair de lune",
+    "artists": [
+     {
+      "name": "Claude Debussy",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 300
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocknada",
+    "title": "zzqx canción que no existe 93847",
+    "artists": [
+     {
+      "name": "Nadie Nunca",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 100
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocknada",
+    "title": "zzqx canción que no existe 93847",
+    "artists": [
+     {
+      "name": "Nadie Nunca",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 100
+   },
+   "kugou"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocknada",
+    "title": "zzqx canción que no existe 93847",
+    "artists": [
+     {
+      "name": "Nadie Nunca",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 100
+   },
+   "simpmusic"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocknada",
+    "title": "zzqx canción que no existe 93847",
+    "artists": [
+     {
+      "name": "Nadie Nunca",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 100
+   },
+   "unison"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocknada",
+    "title": "zzqx canción que no existe 93847",
+    "artists": [
+     {
+      "name": "Nadie Nunca",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 100
+   },
+   "lyricsplus"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocknada",
+    "title": "zzqx canción que no existe 93847",
+    "artists": [
+     {
+      "name": "Nadie Nunca",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 100
+   },
+   "binilyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocknada",
+    "title": "zzqx canción que no existe 93847",
+    "artists": [
+     {
+      "name": "Nadie Nunca",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 100
+   },
+   "netease"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocknada",
+    "title": "zzqx canción que no existe 93847",
+    "artists": [
+     {
+      "name": "Nadie Nunca",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 100
+   },
+   "betterlyrics"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "mocknada",
+    "title": "zzqx canción que no existe 93847",
+    "artists": [
+     {
+      "name": "Nadie Nunca",
+      "id": null
+     }
+    ],
+    "album": null,
+    "duration": 100
+   },
+   "betterlyrics_qq"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "dQw4w9WgXcQ",
+    "title": "Never Gonna Give You Up",
+    "artists": [
+     {
+      "name": "Rick Astley",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Whenever You Need Somebody"
+    },
+    "duration": 213
+   },
+   "lrclib"
+  ],
+  [
+   "lyrics",
+   {
+    "kind": "track",
+    "id": "dQw4w9WgXcQ",
+    "title": "Never Gonna Give You Up",
+    "artists": [
+     {
+      "name": "Rick Astley",
+      "id": null
+     }
+    ],
+    "album": {
+     "id": null,
+     "name": "Whenever You Need Somebody"
+    },
+    "duration": 213
+   },
+   "no-existe"
+  ],
+  [
+   "spicyTest",
+   ""
+  ],
+  [
+   "spicyTest",
+   "   "
+  ]
+ ]
+}

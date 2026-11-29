@@ -55,7 +55,7 @@ tests/smoke.mjs`). Estados: `open`, `claimed by <sesión> <fecha>`, `done`, `wai
 | 3 | Copia de configuración | `config-export/open/apply` | `src/backup.js` (zip con `fflate`) | open: después de Spotify y portadas, porque su manifiesto cuenta portadas y enlaces de Spotify que crean esos grupos |
 | 2 | Música local | `local-*`, `local-folder-*` | `src/local.js`, `src/playlists.js` (`coverPath`) | done (2026-11-29): `ipc-replay` OK en los 10 canales (local-folders 16/16, local-tracks 3/3, local-details 4/4…) y `local-folders.json` igual; también con los 3 FLAC de Iván (caso privado, sin subir). FLAC y WAV con lectores propios que copian music-metadata (exacto); MP3/M4A/Opus/Ogg con lofty (ADR-027, sin grabaciones); WMA y WebM sin datos técnicos ni etiquetas (lofty no los lee). `local-folder-cover-data` y `local-folder-open` sin grabación. |
 | 2 | WebDAV | `webdav-*` | `src/sources/` | open |
-| 2 | Letras | `lyrics`, `spicy-test` | `src/lyrics.js` | open |
+| 2 | Letras | `lyrics`, `spicy-test` | `src/lyrics.js` | done (2026-11-29) salvo `musixmatch`, `spicy` y `youtube`, que esperan a Spotify y YouTube (responden «no portado»). Modo mock: 238/238. lrclib con servidor falso (`fakes/lrclib.mjs`): 12/12, URL incluida. En vivo (sin subir, ADR-029): 124/137; las 13 diferencias son de lrclib, que da 429 a peticiones seguidas. |
 | 2 | Scrobbling y Discord | `listenbrainz-validate`, `lastfm-*`, `player-state` | `src/scrobble.js`, `src/discord.js` | open |
 | 3 | Descargas | `downloads`, `download*`, `choose-folder` | `src/downloads.js`, `src/mux/` (con `record`) | open |
 | 3 | Spotify | `spotify-*` | `src/spotify-web.js`, `src/spotify-sync.js`, `src/spotify-match.js` | open |

@@ -11,10 +11,12 @@ use serde_json::{json, Value};
 
 pub mod channels;
 pub mod collate;
+pub mod http;
 pub mod i18n;
 pub mod images;
 pub mod js;
 pub mod local;
+pub mod lyrics;
 pub mod media;
 pub mod nodepath;
 pub mod settings;
@@ -82,6 +84,7 @@ pub struct Ctx {
     pub version: String,
     settings: Arc<Mutex<settings::Settings>>,
     pub local: Arc<local::Local>,
+    pub lyrics: Arc<lyrics::Cache>,
     pub host: Arc<dyn Host>,
 }
 
@@ -108,6 +111,7 @@ impl Ctx {
             version: version(),
             settings: Arc::new(Mutex::new(settings)),
             local: Arc::new(local),
+            lyrics: Arc::new(lyrics::Cache::default()),
             host,
         }
     }

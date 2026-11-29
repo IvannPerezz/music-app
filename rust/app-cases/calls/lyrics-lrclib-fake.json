@@ -1,0 +1,19 @@
+{
+  "mock": false,
+  "fakes": { "BITCHORD_LRCLIB_URL": "lrclib.mjs" },
+  "seed": { "settings.json": "{\"discordRpc\":false,\"updateCheck\":false}" },
+  "calls": [
+    ["lyrics", { "id": "a1", "title": "Sync", "artists": [{ "name": "Lúa Vega" }], "album": { "name": "Álbum (Deluxe) ÷" }, "duration": 213.6 }, "lrclib"],
+    ["lyrics", { "id": "a2", "title": "Plain (Official Video)", "artists": [{ "name": "Night Owls - Topic" }], "album": null, "duration": 0 }, "lrclib"],
+    ["lyrics", { "id": "a3", "title": "Instr", "artists": [], "duration": 10.5 }, "lrclib"],
+    ["lyrics", { "id": "a4", "title": "Vacío ñ & co/x", "artists": [{ "name": "A+B" }], "album": { "name": "" }, "duration": 100 }, "lrclib"],
+    ["lyrics", { "id": "a5", "title": "SoloPlain", "artists": [{ "name": "x" }], "duration": 300 }, "lrclib"],
+    ["lyrics", { "id": "a6", "title": "NoHay", "artists": [{ "name": "x" }], "duration": 60 }, "lrclib"],
+    ["lyrics", { "id": "a7", "title": "Limite", "artists": [{ "name": "x" }], "duration": 60 }, "lrclib"],
+    ["lyrics", { "id": "a8", "title": "NoJson", "artists": [{ "name": "x" }], "duration": 60 }, "lrclib"],
+    ["lyrics", { "id": "a9", "title": "Lejos", "artists": [{ "name": "x" }], "duration": 100 }, "lrclib"],
+    ["lyrics", { "id": "a10", "title": "Otra [Lyrics] (feat. Y) ✓ 🎵", "artists": [{ "name": "Ñandú" }, { "name": "segundo" }], "album": { "name": "B ~ *" }, "duration": 59.5 }, "lrclib"],
+    ["lyrics", { "id": "a1", "title": "Sync", "artists": [{ "name": "cambiado" }], "duration": 1 }, "lrclib"],
+    ["lyrics", { "title": "sin id" }, "lrclib"]
+  ]
+}

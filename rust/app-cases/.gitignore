@@ -6,3 +6,7 @@ ipc/calls-privado-*
 # node rust/app-cases/record-calls.mjs local-lib.
 fixtures/audio-lib/
 ipc/calls-local-lib.jsonl
+# Grabaciones en vivo de letras: llevan letras reales (con copyright) y el repo es público.
+# Solo valen justo después de grabarlas (ADR-029): node rust/app-cases/record-calls.mjs lyrics-live
+# y luego ipc-replay --vivo.
+ipc/calls-lyrics-live.jsonl

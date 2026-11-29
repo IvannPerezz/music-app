@@ -211,8 +211,11 @@ function createWindow() {
       autoplayPolicy: 'no-user-gesture-required',
     },
   });
-  if (bounds.maximized) win.maximize();
-  win.once('ready-to-show', () => { win.show(); updateThumbar(); });
+  // Port a Rust (rama rust-port): con BITCHORD_HIDE_WINDOW=1 la ventana nunca se muestra (las
+  // grabaciones de casos de rust/app-cases trabajan sin abrir nada en pantalla).
+  const HIDDEN = process.env.BITCHORD_HIDE_WINDOW === '1';
+  if (bounds.maximized && !HIDDEN) win.maximize();
+  win.once('ready-to-show', () => { if (!HIDDEN) win.show(); updateThumbar(); });
   brandTaskbar();
   // Full-screen mode of the cover and lyrics view (button next to the volume, or F11).
   // The window buttons (minimise/maximise/close) stay drawn over a full-screen window: squash

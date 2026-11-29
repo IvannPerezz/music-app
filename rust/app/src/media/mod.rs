@@ -96,6 +96,11 @@ pub(crate) fn utf8(bytes: &[u8]) -> String {
         .unwrap_or_else(|| s.into_owned())
 }
 
+/// `utf8` para el resto de módulos (cuerpos de `fetch`: `r.text()`).
+pub fn utf8_pub(bytes: &[u8]) -> String {
+    utf8(bytes)
+}
+
 /// Latin-1: cada byte es el carácter con ese código.
 pub(crate) fn latin1(bytes: &[u8]) -> String {
     bytes.iter().map(|b| char::from(*b)).collect()

@@ -52,6 +52,35 @@ fn files(args: &[String]) -> Vec<PathBuf> {
     out
 }
 
+/// Arranca `node rust/app-cases/fakes/<script>` y espera su «PORT <n>».
+fn start_fake(script: &str) -> Option<(std::process::Child, String)> {
+    use std::io::BufRead as _;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("app-cases")
+        .join("fakes")
+        .join(script);
+    let mut child = std::process::Command::new("node")
+        .arg(path)
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .ok()?;
+    let out = child.stdout.take()?;
+    let mut line = String::new();
+    std::io::BufReader::new(out).read_line(&mut line).ok()?;
+    let port = line.trim().strip_prefix("PORT ")?.to_owned();
+    Some((child, format!("http://127.0.0.1:{port}")))
+}
+
+/// Recorta un mensaje de diferencia (los valores pueden ser letras enteras).
+fn short(s: &str) -> String {
+    let mut out: String = s.chars().take(160).collect();
+    if s.chars().count() > 160 {
+        out.push('…');
+    }
+    out
+}
+
 /// Dónde empiezan a diferir dos textos: línea y las dos versiones de esa línea.
 fn text_diff(want: Option<&str>, got: Option<&str>) -> String {
     match (want, got) {
@@ -114,7 +143,14 @@ fn first_diff(a: &Value, b: &Value, path: &str) -> Option<String> {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    // `--detalle`: cada llamada distinta, con su ruta y la forma de los dos valores.
+    let detail = args.iter().any(|a| a == "--detalle");
+    // `--vivo`: también las grabaciones contra internet (sin mock ni servidores falsos), que solo
+    // valen justo después de grabarlas (ADR-029). Sin él se omiten.
+    let live = args.iter().any(|a| a == "--vivo");
+    args.retain(|a| a != "--detalle" && a != "--vivo");
+    let mut skipped_live: Vec<String> = Vec::new();
     let mut stats: BTreeMap<String, Stat> = BTreeMap::new();
     let mut total = 0usize;
     let mut disk: Vec<(String, Option<String>)> = Vec::new();
@@ -142,7 +178,39 @@ async fn main() {
                 let _ = std::fs::write(&p, content.as_str().unwrap_or_default());
             }
         }
-        let mut ctx = Ctx::new(&dir, true, Arc::new(NullHost));
+        let mock = lines
+            .first()
+            .and_then(|l| l.get("mock"))
+            .and_then(Value::as_bool)
+            .unwrap_or(true);
+        let has_fakes = lines
+            .first()
+            .and_then(|l| l.get("fakes"))
+            .and_then(Value::as_object)
+            .is_some_and(|f| !f.is_empty());
+        if !mock && !has_fakes && !live {
+            skipped_live.push(
+                file.file_name()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_default(),
+            );
+            continue;
+        }
+        // `"fakes": {"VARIABLE": "script.mjs"}`: los mismos servidores falsos que en la grabación.
+        let mut fakes = Vec::new();
+        if let Some(Value::Object(f)) = lines.first().and_then(|l| l.get("fakes")) {
+            for (var, script) in f {
+                match start_fake(script.as_str().unwrap_or_default()) {
+                    Some((child, url)) => {
+                        // ipc-replay no tiene otros hilos leyendo el entorno a la vez.
+                        std::env::set_var(var, url);
+                        fakes.push(child);
+                    }
+                    None => eprintln!("no se pudo arrancar el servidor falso {script}"),
+                }
+            }
+        }
+        let mut ctx = Ctx::new(&dir, mock, Arc::new(NullHost));
         ctx.test_export = Some(dir.join("prueba.bitchord"));
         bitchord::startup(&ctx, false);
         for rec in lines
@@ -166,7 +234,41 @@ async fn main() {
             match first_diff(&rec["res"], &got, "$") {
                 None => st.matched += 1,
                 Some(d) => {
-                    st.first_diff.get_or_insert(d);
+                    if detail {
+                        // Sin valores (pueden ser letras o datos del usuario): solo forma.
+                        let path = d.split(':').next().unwrap_or_default().to_owned();
+                        let shape = |v: &Value| match v {
+                            Value::Null => "null".to_owned(),
+                            Value::String(s) => format!("texto de {} car.", s.chars().count()),
+                            Value::Array(a) => format!("lista de {}", a.len()),
+                            Value::Object(o) => format!(
+                                "objeto ({})",
+                                o.keys().take(3).cloned().collect::<Vec<_>>().join(",")
+                            ),
+                            v => v.to_string(),
+                        };
+                        let at = |v: &Value| {
+                            v.pointer(&path.replacen('$', "", 1).replace('.', "/"))
+                                .cloned()
+                                .unwrap_or(Value::Null)
+                        };
+                        let who: Vec<String> = call_args
+                            .iter()
+                            .map(|a| {
+                                a["title"]
+                                    .as_str()
+                                    .map(str::to_owned)
+                                    .unwrap_or_else(|| a.as_str().unwrap_or("·").to_owned())
+                            })
+                            .collect();
+                        println!(
+                            "  ≠ {ch} [{}] {path}: grabado {}, Rust {}",
+                            who.join(" | "),
+                            shape(&at(&rec["res"])),
+                            shape(&at(&got))
+                        );
+                    }
+                    st.first_diff.get_or_insert(short(&d));
                 }
             }
         }
@@ -184,9 +286,18 @@ async fn main() {
                 disk.push((format!("{case}: {name}"), diff));
             }
         }
+        for mut c in fakes {
+            let _ = c.kill();
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    if !skipped_live.is_empty() {
+        println!(
+            "Omitidas (en vivo, usa --vivo): {}",
+            skipped_live.join(", ")
+        );
+    }
     if !disk.is_empty() {
         println!("Archivos escritos:");
         for (name, diff) in &disk {

@@ -11,7 +11,7 @@
 // Uso (desde la raíz del repo): node rust/app-cases/record-calls.mjs [caso…]
 import { _electron } from 'playwright-core';
 import { createRequire } from 'node:module';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -49,12 +49,27 @@ for (const name of names) {
     fs.writeFileSync(path.join(userData, f), content);
   }
   const out = path.join(outDir, `calls-${name}.jsonl`);
-  fs.writeFileSync(out, JSON.stringify({ seed: spec.seed || {} }) + '\n');
-  const app = await _electron.launch({
-    executablePath: createRequire(import.meta.url)('electron'),
-    args: [root],
-    env: { ...process.env, BITCHORD_MOCK: '1', BITCHORD_USERDATA: userData, BITCHORD_RECORD_IPC: out, BITCHORD_TEST_EXPORT: path.join(userData, 'prueba.bitchord') },
-  });
+  // "mock": false graba la app de verdad (con internet), para lo que el modo mock sustituye
+  // (letras, ADR-029). La primera línea lo dice para que ipc-replay haga lo mismo.
+  const mock = spec.mock !== false;
+  // "fakes": { "VARIABLE": "script.mjs" }: servidores falsos de rust/app-cases/fakes, cada uno en
+  // su puerto, cuya URL va en esa variable (ADR-029). ipc-replay arranca los mismos.
+  const fakes = [];
+  const fakeEnv = {};
+  for (const [name, script] of Object.entries(spec.fakes || {})) {
+    const child = spawn(process.execPath, [path.join(here, 'fakes', script)], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const port = await new Promise((resolve, reject) => {
+      child.stdout.on('data', (d) => { const m = /PORT (\d+)/.exec(String(d)); if (m) resolve(m[1]); });
+      child.once('exit', () => reject(new Error(`${script} terminó sin puerto`)));
+    });
+    fakes.push(child);
+    fakeEnv[name] = `http://127.0.0.1:${port}`;
+  }
+  fs.writeFileSync(out, JSON.stringify({ seed: spec.seed || {}, mock, fakes: spec.fakes || {} }) + '\n');
+  // BITCHORD_HIDE_WINDOW: la ventana no se muestra (main.js, rama rust-port).
+  const env = { ...process.env, ...fakeEnv, BITCHORD_HIDE_WINDOW: '1', BITCHORD_USERDATA: userData, BITCHORD_RECORD_IPC: out, BITCHORD_TEST_EXPORT: path.join(userData, 'prueba.bitchord') };
+  if (mock) env.BITCHORD_MOCK = '1'; else delete env.BITCHORD_MOCK;
+  const app = await _electron.launch({ executablePath: createRequire(import.meta.url)('electron'), args: [root], env });
   const win = await app.firstWindow();
   // Las llamadas que hace la propia interfaz al arrancar se quedan: pueden cambiar el estado.
   await win.waitForTimeout(1500);
@@ -71,6 +86,7 @@ for (const name of names) {
   const pid = app.process().pid;
   try { execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' }); } catch {}
   await new Promise((r) => setTimeout(r, 1500));
+  for (const f of fakes) f.kill();
   const keep = fs.readFileSync(out, 'utf8').trim().split('\n');
   const after = {};
   for (const f of spec.after || []) { try { after[f] = fs.readFileSync(path.join(userData, f), 'utf8'); } catch { after[f] = null; } }

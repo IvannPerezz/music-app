@@ -31,7 +31,13 @@ pub const PORTED: &[&str] = &[
     "local-folder-cover-remove",
     "local-folder-open",
     "local-folder-rescan",
+    "lyrics",
+    "spicy-test",
 ];
+
+fn arg(args: &[Value], i: usize) -> &Value {
+    args.get(i).unwrap_or(&Value::Null)
+}
 
 /// `None`: el canal no está portado.
 pub async fn handle(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult> {
@@ -55,6 +61,13 @@ pub async fn handle(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult
         "local-folder-cover-remove" => local::folder_cover_remove(ctx, args),
         "local-folder-open" => local::folder_open(ctx, args),
         "local-folder-rescan" => local::folder_rescan(ctx, args).await,
+        // En modo mock, `main.js` carga `src/mock.js` en lugar de `src/lyrics.js`.
+        "lyrics" if ctx.mock => Ok(crate::lyrics::mock_lyrics(arg(args, 0), arg(args, 1))),
+        "lyrics" => {
+            return crate::lyrics::fetch_lyrics(&ctx.lyrics, arg(args, 0), arg(args, 1)).await
+        }
+        "spicy-test" if ctx.mock => Ok(crate::lyrics::mock_test_spicy(arg(args, 0))),
+        "spicy-test" => Ok(crate::lyrics::test_spicy(arg(args, 0)).await),
         _ => return None,
     })
 }

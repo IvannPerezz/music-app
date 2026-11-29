@@ -6,6 +6,8 @@ import * as spotifyWeb from './spotify-web.js';
 import * as settings from './settings.js';
 
 const AGENT = 'BitChord (https://github.com/bitchord)';
+// Port a Rust (rama rust-port, ADR-029): BITCHORD_LRCLIB_URL apunta lrclib a un servidor falso.
+const LRCLIB = process.env.BITCHORD_LRCLIB_URL || 'https://lrclib.net';
 const TIMEOUT = 7000;
 
 async function get(url, { json = false } = {}) {
@@ -40,9 +42,9 @@ function info(track) {
 // formats: 'lrc' | 'elrc' | 'ttml' | 'lyricsplus' | 'provider' (auto-detect) | 'plain'
 
 async function lrclib(t) {
-  let hit = await get(`https://lrclib.net/api/get?${qs({ track_name: t.title, artist_name: t.artist, album_name: t.album, duration: t.duration || undefined })}`, { json: true });
+  let hit = await get(`${LRCLIB}/api/get?${qs({ track_name: t.title, artist_name: t.artist, album_name: t.album, duration: t.duration || undefined })}`, { json: true });
   if (!hit || (!hit.syncedLyrics && !hit.plainLyrics && !hit.instrumental)) {
-    const res = await get(`https://lrclib.net/api/search?${qs({ track_name: t.title, artist_name: t.artist })}`, { json: true });
+    const res = await get(`${LRCLIB}/api/search?${qs({ track_name: t.title, artist_name: t.artist })}`, { json: true });
     if (Array.isArray(res) && res.length) {
       const close = (r) => !t.duration || !r.duration || Math.abs(r.duration - t.duration) <= 4;
       hit = res.find((r) => r.syncedLyrics && close(r)) || res.find((r) => r.plainLyrics && close(r)) || null;
