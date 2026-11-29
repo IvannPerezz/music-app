@@ -12,6 +12,7 @@
 import { _electron } from 'playwright-core';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -22,11 +23,26 @@ const root = path.resolve(here, '..', '..');
 const casesDir = path.join(here, 'calls');
 const outDir = path.join(here, 'ipc');
 const only = process.argv.slice(2);
+
+// En los casos: "$LIB" dentro de una cadena es la biblioteca de prueba (fixtures/audio-lib);
+// {"$folderId": ruta} y {"$trackId": ruta} son los ids que src/local.js da a esa carpeta o archivo.
+const LIB = path.join(here, 'fixtures', 'audio-lib');
+const sha15 = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 15);
+const expand = (v) => {
+  if (typeof v === 'string') return v.split('$LIB').join(LIB);
+  if (Array.isArray(v)) return v.map(expand);
+  if (v && typeof v === 'object') {
+    if ('$folderId' in v) return 'F' + sha15(path.resolve(expand(v.$folderId)).toLowerCase());
+    if ('$trackId' in v) return 'L' + sha15(expand(v.$trackId));
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, expand(x)]));
+  }
+  return v;
+};
 const names = fs.readdirSync(casesDir).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
   .filter((n) => !only.length || only.includes(n));
 
 for (const name of names) {
-  const spec = JSON.parse(fs.readFileSync(path.join(casesDir, name + '.json'), 'utf8'));
+  const spec = expand(JSON.parse(fs.readFileSync(path.join(casesDir, name + '.json'), 'utf8')));
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'bitchord-calls-'));
   for (const [f, content] of Object.entries(spec.seed || {})) {
     fs.mkdirSync(path.dirname(path.join(userData, f)), { recursive: true });
@@ -43,6 +59,9 @@ for (const name of names) {
   // Las llamadas que hace la propia interfaz al arrancar se quedan: pueden cambiar el estado.
   await win.waitForTimeout(1500);
   for (const [fn, ...args] of spec.calls) {
+    // ["wait", ms]: pausa (para que termine algo que la app hace sola, como un escaneo).
+    // También queda en la grabación ({"wait": ms}) para que ipc-replay espere lo mismo.
+    if (fn === 'wait') { fs.appendFileSync(out, JSON.stringify({ wait: args[0] }) + '\n'); await win.waitForTimeout(args[0]); continue; }
     await win.evaluate(([f, a]) => window.bc[f](...a), [fn, args]);
   }
   await win.waitForTimeout(300);

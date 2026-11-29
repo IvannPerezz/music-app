@@ -87,6 +87,144 @@ pub fn number_to_string(n: &serde_json::Number) -> String {
     }
 }
 
+/// Espacios que quitan `trim()` y `parseInt`/`parseFloat` en JS (WhiteSpace + LineTerminator).
+pub fn is_js_space(c: char) -> bool {
+    matches!(
+        c,
+        '\u{9}' | '\u{a}' | '\u{b}' | '\u{c}' | '\u{d}' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200a}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202f}'
+                | '\u{205f}'
+                | '\u{3000}'
+                | '\u{feff}'
+    )
+}
+
+/// `s.trim()`.
+pub fn trim(s: &str) -> &str {
+    s.trim_matches(is_js_space)
+}
+
+/// `Number.parseInt(s, 10)`: `None` = `NaN`.
+pub fn parse_int(s: &str) -> Option<f64> {
+    let s = s.trim_start_matches(is_js_space);
+    let (neg, rest) = match s.as_bytes().first() {
+        Some(b'-') => (true, &s[1..]),
+        Some(b'+') => (false, &s[1..]),
+        _ => (false, s),
+    };
+    let digits: &str = &rest[..rest.bytes().take_while(u8::is_ascii_digit).count()];
+    if digits.is_empty() {
+        return None;
+    }
+    let v = digits
+        .bytes()
+        .fold(0f64, |a, d| a * 10.0 + (d - b'0') as f64);
+    Some(if neg { -v } else { v })
+}
+
+/// `Number.parseFloat(s)`: el prefijo más largo que es un número decimal; `NaN` si no hay.
+pub fn parse_float(s: &str) -> f64 {
+    let s = s.trim_start_matches(is_js_space);
+    let b = s.as_bytes();
+    let mut i = 0;
+    if matches!(b.first(), Some(b'+' | b'-')) {
+        i = 1;
+    }
+    if s[i..].starts_with("Infinity") {
+        return if b.first() == Some(&b'-') {
+            f64::NEG_INFINITY
+        } else {
+            f64::INFINITY
+        };
+    }
+    let int_start = i;
+    while b.get(i).is_some_and(u8::is_ascii_digit) {
+        i += 1;
+    }
+    let mut digits = i > int_start;
+    if b.get(i) == Some(&b'.') {
+        let frac = i + 1;
+        let mut j = frac;
+        while b.get(j).is_some_and(u8::is_ascii_digit) {
+            j += 1;
+        }
+        if j > frac || digits {
+            digits |= j > frac;
+            i = j;
+        }
+    }
+    if !digits {
+        return f64::NAN;
+    }
+    if matches!(b.get(i), Some(b'e' | b'E')) {
+        let mut j = i + 1;
+        if matches!(b.get(j), Some(b'+' | b'-')) {
+            j += 1;
+        }
+        let exp_start = j;
+        while b.get(j).is_some_and(u8::is_ascii_digit) {
+            j += 1;
+        }
+        if j > exp_start {
+            i = j;
+        }
+    }
+    s[..i].parse().unwrap_or(f64::NAN)
+}
+
+/// `Math.round(x)`: la mitad hacia +∞.
+pub fn math_round(x: f64) -> f64 {
+    if !x.is_finite() {
+        return x;
+    }
+    let f = x.floor();
+    if x - f >= 0.5 {
+        f + 1.0
+    } else {
+        f
+    }
+}
+
+/// Un número de JS como valor JSON: `NaN` e infinitos son `null` (`JSON.stringify`), los enteros
+/// van sin decimales.
+pub fn num(x: f64) -> Value {
+    if !x.is_finite() {
+        return Value::Null;
+    }
+    if x.fract() == 0.0 && x.abs() < 9_007_199_254_740_992.0 {
+        return Value::from(x as i64);
+    }
+    serde_json::Number::from_f64(x)
+        .map(Value::Number)
+        .unwrap_or(Value::Null)
+}
+
+/// `s.slice(0, n)` en unidades UTF-16 (sin partir un par suplente a la mitad: Rust no puede
+/// guardar la mitad suelta; queda fuera entera).
+pub fn slice_utf16(s: &str, n: usize) -> String {
+    let mut used = 0;
+    let mut out = String::new();
+    for c in s.chars() {
+        used += c.len_utf16();
+        if used > n {
+            break;
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// `Date.now()`.
+pub fn now_ms() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as f64)
+        .unwrap_or(0.0)
+}
+
 /// `x || fallback` con la veracidad de JS.
 pub fn truthy(v: &Value) -> bool {
     match v {

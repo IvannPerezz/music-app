@@ -1,0 +1,8 @@
+# Casos con archivos de Iván (ADR-028): solo en local, con sus rutas y etiquetas.
+calls/privado-*
+ipc/calls-privado-*
+# Biblioteca de prueba generada (fixtures/make-audio.mjs) y su grabación: llevan rutas absolutas y
+# fechas de modificación de este PC. En otro PC: node rust/app-cases/fixtures/make-audio.mjs y
+# node rust/app-cases/record-calls.mjs local-lib.
+fixtures/audio-lib/
+ipc/calls-local-lib.jsonl

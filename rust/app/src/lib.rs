@@ -10,8 +10,13 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use serde_json::{json, Value};
 
 pub mod channels;
+pub mod collate;
 pub mod i18n;
+pub mod images;
 pub mod js;
+pub mod local;
+pub mod media;
+pub mod nodepath;
 pub mod settings;
 
 /// Prefijo del error de un canal sin portar.
@@ -35,9 +40,18 @@ pub trait Host: Send + Sync {
     fn desktop_dir(&self) -> Option<PathBuf> {
         desktop_dir()
     }
-    /// Tras `settings-set`: lo que `main.js` hace con cada clave (Discord, bandeja, carpetas…).
+    /// Tras `settings-set`: lo que `main.js` hace con cada clave de la ventana o el sistema
+    /// (bandeja, botones de miniatura…). Lo del backend lo hace cada grupo en `settings-set`.
     fn settings_changed(&self, patch: &Value, before: &Value) {
         let _ = (patch, before);
+    }
+    /// `win.webContents.send(event, payload)`.
+    fn emit(&self, event: &str, payload: &Value) {
+        let _ = (event, payload);
+    }
+    /// `shell.openPath(p)`.
+    fn open_path(&self, p: &str) {
+        let _ = p;
     }
 }
 
@@ -67,6 +81,7 @@ pub struct Ctx {
     pub test_export: Option<PathBuf>,
     pub version: String,
     settings: Arc<Mutex<settings::Settings>>,
+    pub local: Arc<local::Local>,
     pub host: Arc<dyn Host>,
 }
 
@@ -85,12 +100,14 @@ impl Ctx {
     pub fn new(user_data: impl AsRef<Path>, mock: bool, host: Arc<dyn Host>) -> Self {
         let user_data = user_data.as_ref().to_path_buf();
         let settings = settings::Settings::load(&user_data);
+        let local = local::Local::load(&user_data);
         Self {
             user_data,
             mock,
             test_export: None,
             version: version(),
             settings: Arc::new(Mutex::new(settings)),
+            local: Arc::new(local),
             host,
         }
     }
@@ -115,6 +132,24 @@ fn default_user_data() -> PathBuf {
         .join("BitChord")
 }
 
+/// Lo que `main.js` hace al arrancar, una vez cargado todo: vigilar las carpetas locales y, si
+/// hay, volver a escanearlas a los 4 s (`rescan_later`).
+pub fn startup(ctx: &Ctx, rescan_later: bool) {
+    channels::local::apply_watch(ctx);
+    let has_folders = ctx
+        .settings()
+        .get("localFolders")
+        .as_array()
+        .is_some_and(|a| !a.is_empty());
+    if rescan_later && has_folders {
+        let c = ctx.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_secs(4)).await;
+            channels::local::rescan(&c, None).await;
+        });
+    }
+}
+
 /// Resultado de un canal antes de envolverlo.
 pub type ChannelResult = Result<Value, String>;
 
@@ -130,6 +165,20 @@ pub async fn dispatch(ctx: &Ctx, ch: &str, args: &[Value]) -> Value {
 /// `true` si el canal ya tiene port en Rust.
 pub fn is_ported(ch: &str) -> bool {
     channels::PORTED.contains(&ch)
+}
+
+/// Los bytes de un argumento: `{"$bytes": base64}` (lo que manda el shim) o un array de números.
+pub fn value_bytes(v: &Value) -> Vec<u8> {
+    use base64::Engine as _;
+    match v {
+        Value::Object(m) => m
+            .get("$bytes")
+            .and_then(Value::as_str)
+            .and_then(|s| base64::engine::general_purpose::STANDARD.decode(s).ok())
+            .unwrap_or_default(),
+        Value::Array(a) => a.iter().map(|x| x.as_u64().unwrap_or(0) as u8).collect(),
+        _ => Vec::new(),
+    }
 }
 
 /// `{"$bytes": "<base64>"}`: cómo viajan los bytes por el puente (ver `shim.js`).

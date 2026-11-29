@@ -121,6 +121,20 @@ impl bitchord::Host for TauriHost {
         }
     }
 
+    fn emit(&self, event: &str, payload: &Value) {
+        use tauri::Emitter;
+        if let Some(app) = self.app.get() {
+            let _ = app.emit(event, payload.clone());
+        }
+    }
+
+    fn open_path(&self, p: &str) {
+        use tauri_plugin_opener::OpenerExt;
+        if let Some(app) = self.app.get() {
+            let _ = app.opener().open_path(p, None::<&str>);
+        }
+    }
+
     fn settings_changed(&self, patch: &Value, _before: &Value) {
         // Cada grupo atiende aquí sus claves cuando se porte: discordRpc, language/region,
         // uiLanguage (bandeja y botones de miniatura), closeToTray, localFolders/localWatch.
@@ -141,9 +155,11 @@ fn main() {
     let ctx = Ctx::from_env(host.clone());
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .manage(ctx)
+        .plugin(tauri_plugin_opener::init())
+        .manage(ctx.clone())
         .setup(move |app| {
             let _ = host.app.set(app.handle().clone());
+            tauri::async_runtime::spawn(async move { bitchord::startup(&ctx, true) });
             let w = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("BitChord")
                 .inner_size(1280.0, 820.0)

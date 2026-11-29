@@ -37,5 +37,6 @@ pub fn set(ctx: &Ctx, args: &[Value]) -> ChannelResult {
         ));
     }
     ctx.host.settings_changed(&patch, &before);
+    super::local::settings_changed(ctx, &patch, &before);
     Ok(next)
 }

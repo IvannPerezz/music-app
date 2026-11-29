@@ -234,3 +234,35 @@ dos o tres descargas de Iván solo en local, sin subirlas.
 Consequences: La tabla de unidades de `MAP.md` pasa a ser una tabla de grupos de canales. La app
 Tauri no es usable hasta que sus grupos estén portados; Electron sigue siendo la oficial
 (ADR-006).
+
+## ADR-027: Música local: etiquetas exactas, datos técnicos con margen
+Status: accepted (2026-11-29). Excepción a ADR-007 para `src/local.js`.
+Context: `src/local.js` toma de music-metadata textos técnicos con su propio vocabulario (códec,
+contenedor, perfil) y su forma de calcular duración y bitrate. Copiarlo formato a formato son
+semanas, e Iván casi no usa la música local (0 carpetas, 3 FLAC en el índice).
+Decision: Coinciden exactamente: lo que sale de las etiquetas (título, artistas, álbum, pista,
+disco, año, género, carátula, ReplayGain), los identificadores, el orden y las carpetas como
+playlists. Con margen: duración ±1 s, bitrate ±2 %, y códec/contenedor/perfil traducidos al
+vocabulario de music-metadata con una tabla. Las entradas de `local-index.json` que Electron ya
+escribió no se vuelven a leer mientras el archivo no cambie.
+Consequences: `ipc-replay` necesita reglas de margen por ruta JSON para estos canales.
+
+## ADR-028: Archivos de prueba de la música local
+Status: accepted (2026-11-29)
+Context: ADR-027 necesita archivos de audio con etiquetas para grabar casos.
+Decision: Se generan archivos WAV y FLAC con etiquetas (en el repo). Los 3 FLAC de Iván se usan
+solo en local si siguen en su sitio: esos casos no se suben. MP3, M4A y Opus solo con tests de
+Rust, salvo que Iván pase archivos.
+Consequences: Los casos con archivos de Iván van en una carpeta ignorada por git.
+
+## ADR-029: Letras en vivo, scrobbling y Discord con servidores falsos
+Status: accepted (2026-11-29)
+Context: En modo mock las letras salen de `src/mock.js`, y Last.fm, ListenBrainz y Discord envían
+datos fuera de la app.
+Decision: Letras: se graban llamadas reales (sin mock) a los proveedores públicos con unas 20
+canciones conocidas y se repiten en Rust justo después; lo que un proveedor cambie entre pasadas
+es ruido y se vuelve a comprobar. Last.fm y ListenBrainz: las dos versiones envían a un servidor
+falso local y se compara lo enviado. Discord: una tubería falsa que hace de Discord y guarda los
+mensajes. Nunca se envía nada a las cuentas de Iván.
+Consequences: Las URL base de esos servicios y el nombre de la tubería de Discord tienen que
+poder cambiarse con variables de entorno en las dos versiones (en `main.js` solo en `rust-port`).

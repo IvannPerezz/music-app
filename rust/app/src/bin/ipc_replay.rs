@@ -144,7 +144,16 @@ async fn main() {
         }
         let mut ctx = Ctx::new(&dir, true, Arc::new(NullHost));
         ctx.test_export = Some(dir.join("prueba.bitchord"));
-        for rec in lines.iter().filter(|l| l.get("ch").is_some()) {
+        bitchord::startup(&ctx, false);
+        for rec in lines
+            .iter()
+            .filter(|l| l.get("ch").is_some() || l.get("wait").is_some())
+        {
+            // `{"wait": ms}`: la grabación esperó ahí (a que terminara algo en segundo plano).
+            if let Some(ms) = rec.get("wait").and_then(Value::as_u64) {
+                tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
+                continue;
+            }
             let ch = rec["ch"].as_str().unwrap_or_default().to_string();
             let call_args: Vec<Value> = rec["args"].as_array().cloned().unwrap_or_default();
             total += 1;

@@ -1,0 +1,29 @@
+{
+  "calls": [
+    ["localTracks"],
+    ["localFolders"],
+    ["settingsSet", { "localFolders": ["$LIB\\Lúa Vega", "$LIB\\Night Owls\\", "$LIB\\Ánimo"], "localWatch": false }],
+    ["wait", 1500],
+    ["localRescan"],
+    ["localTracks"],
+    ["localFolders"],
+    ["localFolderGet", { "$folderId": "$LIB\\Lúa Vega" }],
+    ["localFolderGet", { "$folderId": "$LIB\\Night Owls\\" }],
+    ["localFolderGet", "F000000000000000"],
+    ["localFolderRename", { "$folderId": "$LIB\\Ánimo" }, "  Mi carpeta ñ  "],
+    ["localFolders"],
+    ["localFolderRename", { "$folderId": "$LIB\\Ánimo" }, "   "],
+    ["localFolderGet", { "$folderId": "$LIB\\Ánimo" }],
+    ["localDetails", { "$trackId": "$LIB\\Lúa Vega\\Luz de Neón (2021)\\02 Luz de Neón.flac" }],
+    ["localDetails", { "$trackId": "$LIB\\Night Owls\\Grabación 2.wav" }],
+    ["localDetails", { "$trackId": "$LIB\\Night Owls\\roto.flac" }],
+    ["localDetails", "L000000000000000"],
+    ["localFolderRescan", { "$folderId": "$LIB\\Night Owls\\" }],
+    ["localFolderCoverRemove", { "$folderId": "$LIB\\Lúa Vega" }],
+    ["settingsSet", { "localFolders": ["$LIB\\Night Owls\\"] }],
+    ["wait", 1500],
+    ["localTracks"],
+    ["localFolders"]
+  ],
+  "after": ["local-folders.json"]
+}
