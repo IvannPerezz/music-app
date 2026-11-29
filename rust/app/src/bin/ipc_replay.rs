@@ -21,6 +21,8 @@ use serde_json::Value;
 struct Stat {
     calls: usize,
     matched: usize,
+    /// Llamadas que el port aún no cubre en ese modo (YouTube de verdad, por ejemplo).
+    not_ported: usize,
     first_diff: Option<String>,
 }
 
@@ -235,8 +237,16 @@ async fn main() {
         std::env::set_var("BITCHORD_DISCORD_PIPE", "bitchord-replay-sin-discord-");
         // Ids de servidores WebDAV en orden, como en las grabaciones.
         std::env::set_var("BITCHORD_TEST_SEQ_IDS", "1");
+        // Las pasadas de `tests/smoke.mjs` (smoke-*.jsonl, sin primera línea de caso) arrancan con
+        // BITCHORD_MOCK_ACCOUNT=1 y BITCHORD_TEST_EXPORT, como hace ese script.
+        let is_smoke = file
+            .file_name()
+            .is_some_and(|n| n.to_string_lossy().starts_with("smoke-"));
+        if is_smoke {
+            std::env::set_var("BITCHORD_MOCK_ACCOUNT", "1");
+        }
         // `"env"`: las variables de entorno del caso (se quitan al acabar).
-        let case_env: Vec<String> = lines
+        let mut case_env: Vec<String> = lines
             .first()
             .and_then(|l| l.get("env"))
             .and_then(Value::as_object)
@@ -262,6 +272,9 @@ async fn main() {
                     None => eprintln!("no se pudo arrancar el servidor falso {script}"),
                 }
             }
+        }
+        if is_smoke {
+            case_env.push("BITCHORD_MOCK_ACCOUNT".into());
         }
         let mut ctx = Ctx::new(&dir, mock, Arc::new(NullHost));
         ctx.test_export = Some(dir.join("prueba.bitchord"));
@@ -290,6 +303,16 @@ async fn main() {
                 continue;
             }
             let got = dispatch(&ctx, &ch, &call_args).await;
+            // Un canal portado solo en modo mock responde «no portado» con YouTube de verdad:
+            // cuenta como pendiente, no como diferencia.
+            if got["ok"] == Value::Bool(false)
+                && got["error"]
+                    .as_str()
+                    .is_some_and(|e| e.starts_with(bitchord::NOT_PORTED))
+            {
+                st.not_ported += 1;
+                continue;
+            }
             match first_diff(&rec["res"], &got, "$") {
                 None => st.matched += 1,
                 Some(d) => {
@@ -425,19 +448,23 @@ async fn main() {
     let ported: Vec<_> = stats.iter().filter(|(c, _)| is_ported(c)).collect();
     let fallback_calls: usize = stats
         .iter()
-        .filter(|(c, _)| !is_ported(c))
-        .map(|(_, s)| s.calls)
+        .map(|(c, s)| if is_ported(c) { s.not_ported } else { s.calls })
         .sum();
     let mut failed = false;
     println!("Canales portados:");
     for (ch, s) in &ported {
-        let ok = s.matched == s.calls;
+        let ok = s.matched + s.not_ported == s.calls;
         failed |= !ok;
         println!(
-            "  {} {ch}: {}/{}{}",
+            "  {} {ch}: {}/{}{}{}",
             if ok { "OK " } else { "MAL" },
             s.matched,
-            s.calls,
+            s.calls - s.not_ported,
+            if s.not_ported > 0 {
+                format!(" (+{} sin portar con YouTube de verdad)", s.not_ported)
+            } else {
+                String::new()
+            },
             s.first_diff
                 .as_ref()
                 .map(|d| format!("  ({d})"))

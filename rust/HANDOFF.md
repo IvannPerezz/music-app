@@ -13,8 +13,15 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
 - Olas 0 a 2 terminadas. Ola 3: índice de descargas, `mux` y actualizaciones (salvo descargar
   e instalar de verdad, ADR-020). Spotify, `download` y la copia de configuración dependen de
   YouTube: pasan a la ola 4.
-- Siguiente: **YouTube** (ola 4, ADR-013: youtubei.js y BotGuard en webviews ocultos, el resto
-  en Rust). Es el grupo más grande; mirar `research/youtube.md` antes.
+- YouTube en modo mock (4a) terminado: en mock, la app de Tauri ya tiene casi todo. Fallback de
+  las grabaciones: 15,5 % (Spotify, `yt-covers`, copia de configuración y llamadas al YouTube
+  de verdad).
+- Siguiente, a elegir con Iván: **Spotify** (mock y de verdad; la prueba de humo le inyecta
+  canciones con `globalThis.__mockSpotifyExtra` en el proceso principal: hace falta otro
+  mecanismo para Tauri) o **YouTube de verdad** (4b, ADR-013: youtubei.js y BotGuard en
+  webviews ocultos; mirar `research/youtube.md`).
+- `ipc-replay`: las pasadas `smoke-*` se reproducen con `BITCHORD_MOCK_ACCOUNT=1`; un canal que
+  responde «no portado» en ese modo cuenta como pendiente.
 - Casos: `"env"` pone variables de entorno; `"$USERDATA"` en los archivos de partida es la
   carpeta de datos, y `ipc-replay` cambia la grabada por la suya en todo lo comparado.
 - `os_crypt.rs` (safeStorage) ya está y es compatible con Electron: sirve para `auth.bin`.

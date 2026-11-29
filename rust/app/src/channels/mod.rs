@@ -10,6 +10,7 @@ mod fonts;
 pub mod local;
 mod settings;
 mod webdav;
+mod youtube;
 
 /// Canales con port en Rust. Un canal entra aquí solo cuando sus grabaciones coinciden (o, si no
 /// tiene grabaciones, cuando sus tests cubren cada camino del original).
@@ -54,6 +55,35 @@ pub const PORTED: &[&str] = &[
     "update-download",
     "update-cancel",
     "update-install",
+    // YouTube: en modo mock (src/mock.js); con YouTube de verdad, aún «no portado» (ADR-013).
+    "yt-status",
+    "home",
+    "search",
+    "suggestions",
+    "album",
+    "playlist",
+    "artist",
+    "up-next",
+    "prefetch",
+    "refresh-stream",
+    "stream-info",
+    "account",
+    "library",
+    "history",
+    "rate",
+    "account-playlists",
+    "yt-playlist-add",
+    "yt-playlist-delete",
+    "yt-playlist-rename",
+    "yt-playlist-create",
+    "yt-feedback",
+    "canvas-for",
+    // (`yt-covers` ya responde, pero en la prueba de humo las portadas las crea la sincronización
+    // con Spotify: entra aquí cuando se porte Spotify.)
+    "yt-cover-data",
+    "yt-cover-remove",
+    "login-cookie",
+    "logout",
 ];
 
 fn arg(args: &[Value], i: usize) -> &Value {
@@ -62,6 +92,21 @@ fn arg(args: &[Value], i: usize) -> &Value {
 
 /// `None`: el canal no está portado.
 pub async fn handle(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult> {
+    const YT_ANY: [&str; 7] = [
+        "yt-covers",
+        "yt-cover-data",
+        "yt-cover-remove",
+        "stream-info",
+        "prefetch",
+        "login-cookie",
+        "logout",
+    ];
+    if YT_ANY.contains(&ch) {
+        return youtube::handle_any(ctx, ch, args);
+    }
+    if let Some(r) = youtube::handle_mock(ctx, ch, args).await {
+        return Some(r);
+    }
     Some(match ch {
         "gpu-start" => app::gpu_start(ctx),
         "app-relaunch" => app::relaunch(ctx),

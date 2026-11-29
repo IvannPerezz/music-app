@@ -9,6 +9,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use serde_json::{json, Value};
 
+pub mod auth;
 pub mod channels;
 pub mod collate;
 pub mod discord;
@@ -20,9 +21,11 @@ pub mod js;
 pub mod local;
 pub mod lyrics;
 pub mod media;
+pub mod mock_yt;
 pub mod mux;
 pub mod nodepath;
 pub mod os_crypt;
+pub mod playlists;
 pub mod scrobble;
 pub mod settings;
 pub mod updater;
@@ -109,6 +112,8 @@ pub struct Ctx {
     pub webdav: Arc<webdav::WebDav>,
     pub downloads: Arc<downloads::Downloads>,
     pub updater: Arc<updater::Updater>,
+    pub playlists: Arc<playlists::Playlists>,
+    pub auth: Arc<auth::Auth>,
     pub host: Arc<dyn Host>,
 }
 
@@ -130,6 +135,7 @@ impl Ctx {
         let local = local::Local::load(&user_data);
         let webdav = webdav::WebDav::load(&user_data);
         let downloads = downloads::Downloads::load(&user_data);
+        let user_data_for_new = user_data.clone();
         Self {
             user_data,
             mock,
@@ -143,6 +149,8 @@ impl Ctx {
             webdav: Arc::new(webdav),
             downloads: Arc::new(downloads),
             updater: Arc::new(updater::Updater::default()),
+            playlists: Arc::new(playlists::Playlists::new(&user_data_for_new)),
+            auth: Arc::new(auth::Auth::new(&user_data_for_new)),
             host,
         }
     }

@@ -80,6 +80,11 @@ impl Downloads {
         nodepath::join(&[&music, "BitChord"])
     }
 
+    /// `entry(id)`.
+    pub fn entry(&self, id: &str) -> Option<Value> {
+        self.idx().get(id).cloned()
+    }
+
     /// `localPath(id)`.
     pub fn local_path(&self, id: &str) -> Option<String> {
         let idx = self.idx();
