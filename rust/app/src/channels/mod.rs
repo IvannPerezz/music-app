@@ -10,7 +10,7 @@ mod fonts;
 pub mod local;
 mod settings;
 mod webdav;
-mod youtube;
+pub mod youtube;
 
 /// Canales con port en Rust. Un canal entra aquí solo cuando sus grabaciones coinciden (o, si no
 /// tiene grabaciones, cuando sus tests cubren cada camino del original).
@@ -102,10 +102,34 @@ pub async fn handle(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult
         "logout",
     ];
     if YT_ANY.contains(&ch) {
-        return youtube::handle_any(ctx, ch, args);
+        return youtube::handle_any(ctx, ch, args).await;
     }
     if let Some(r) = youtube::handle_mock(ctx, ch, args).await {
         return Some(r);
+    }
+    const YT_REAL: [&str; 19] = [
+        "yt-status",
+        "home",
+        "search",
+        "suggestions",
+        "album",
+        "playlist",
+        "artist",
+        "up-next",
+        "refresh-stream",
+        "account",
+        "library",
+        "history",
+        "rate",
+        "account-playlists",
+        "yt-playlist-add",
+        "yt-playlist-delete",
+        "yt-playlist-rename",
+        "yt-playlist-create",
+        "yt-feedback",
+    ];
+    if !ctx.mock && YT_REAL.contains(&ch) {
+        return youtube::handle_real(ctx, ch, args).await;
     }
     Some(match ch {
         "gpu-start" => app::gpu_start(ctx),

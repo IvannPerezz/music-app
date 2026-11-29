@@ -10,3 +10,5 @@ ipc/calls-local-lib.jsonl
 # Solo valen justo después de grabarlas (ADR-029): node rust/app-cases/record-calls.mjs lyrics-live
 # y luego ipc-replay --vivo.
 ipc/calls-lyrics-live.jsonl
+# YouTube en vivo (ADR-030): solo vale justo después de grabarlo; se compara con compare-live.mjs.
+ipc/calls-youtube-live.jsonl

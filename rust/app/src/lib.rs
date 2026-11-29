@@ -77,7 +77,17 @@ pub trait Host: Send + Sync {
     fn quit(&self, delay_ms: u64) {
         let _ = delay_ms;
     }
+    /// Una función de `src/yt.js` en la ventana oculta de YouTube (ADR-030). Sin ventana (como en
+    /// `ipc-replay`), «no portado».
+    fn yt_call(&self, name: &str, args: Vec<Value>) -> BoxFuture<Result<Value, String>> {
+        let _ = args;
+        let name = name.to_owned();
+        Box::pin(async move { Err(format!("{NOT_PORTED}{name}")) })
+    }
 }
+
+/// Un futuro en una caja, para los métodos asíncronos de `Host`.
+pub type BoxFuture<T> = std::pin::Pin<Box<dyn std::future::Future<Output = T> + Send>>;
 
 /// Sin ventanas: los diálogos se cancelan y el reinicio no hace nada.
 pub struct NullHost;
@@ -185,6 +195,10 @@ fn default_user_data() -> PathBuf {
 pub fn startup(ctx: &Ctx, rescan_later: bool) {
     let discord_on = js::truthy(&ctx.settings().get("discordRpc"));
     ctx.discord.set_enabled(discord_on);
+    if !ctx.mock {
+        let c = ctx.clone();
+        tokio::spawn(async move { channels::youtube::configure(&c).await });
+    }
     channels::local::apply_watch(ctx);
     let has_folders = ctx
         .settings()

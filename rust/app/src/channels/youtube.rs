@@ -26,7 +26,7 @@ fn mime_for(file: &str) -> &'static str {
 }
 
 /// Canales que no dependen del modo.
-pub fn handle_any(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult> {
+pub async fn handle_any(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult> {
     Some(match ch {
         "yt-covers" => Ok(ctx.playlists.yt_cover_map()),
         "yt-cover-data" => {
@@ -67,7 +67,8 @@ pub fn handle_any(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult> 
                 return Some(Ok(Value::Object(m)));
             }
             if !ctx.mock {
-                return None;
+                // (sources.usedFor, JioSaavn: grupo Audio y proxy.)
+                return handle_real_stream(ctx, ch, &json!(id)).await;
             }
             Ok(mock_yt::stream_info())
         }
@@ -77,7 +78,7 @@ pub fn handle_any(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult> 
                 return Some(Ok(json!(true)));
             }
             if !ctx.mock {
-                return None;
+                return handle_real_stream(ctx, ch, arg(args, 0).unwrap_or(&Value::Null)).await;
             }
             Ok(json!(true))
         }
@@ -95,18 +96,106 @@ pub fn handle_any(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult> 
                 return Some(Err(e));
             }
             if !ctx.mock {
-                // `applyYtConfig()` y `yt.accountInfo()`: grupo YouTube de verdad.
-                return None;
+                configure(ctx).await;
+                return yt(ctx, "accountInfo", vec![]).await;
             }
             Ok(Value::Null)
         }
         "logout" => {
             let _ = ctx.auth.save_cookie(None);
             // (La sesión de la ventana de login se borra con el login de verdad.)
+            if !ctx.mock {
+                configure(ctx).await;
+            }
             Ok(json!(true))
         }
         _ => return None,
     })
+}
+
+/// `settings.maxKbps(settings.get('streamQuality'))`.
+fn max_kbps(ctx: &Ctx) -> Value {
+    match ctx.settings().get("streamQuality").as_str() {
+        Some("low") => json!(64),
+        Some("normal") => json!(96),
+        Some("high") => json!(160),
+        _ => json!(9999),
+    }
+}
+
+/// El resultado de una llamada a `yt.js`; «no portado» (sin ventana de YouTube) es `None`.
+async fn yt(ctx: &Ctx, name: &str, args: Vec<Value>) -> Option<ChannelResult> {
+    match ctx.host.yt_call(name, args).await {
+        Err(e) if e.starts_with(crate::NOT_PORTED) => None,
+        r => Some(r),
+    }
+}
+
+/// `applyYtConfig()`: la cookie, el idioma y la región de YouTube Music.
+pub async fn configure(ctx: &Ctx) {
+    let cookie = ctx
+        .auth
+        .load_cookie()
+        .map(Value::String)
+        .unwrap_or(Value::Null);
+    let opts = json!({
+        "cachePath": ctx.user_data.join("yt-cache").display().to_string(),
+        "cookie": cookie,
+        "lang": ctx.settings().get("language"),
+        "location": ctx.settings().get("region"),
+    });
+    if let Err(e) = ctx.host.yt_call("configure", vec![opts]).await {
+        eprintln!("[yt] configure: {e}");
+    }
+}
+
+/// Con YouTube de verdad: las mismas llamadas que `main.js` hace a `yt.js`.
+pub async fn handle_real(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult> {
+    if ctx.mock {
+        return None;
+    }
+    let a = |i: usize| args.get(i).cloned().unwrap_or(Value::Null);
+    match ch {
+        "yt-status" => yt(ctx, "blockStatus", vec![]).await,
+        "home" => yt(ctx, "home", vec![]).await,
+        "search" => yt(ctx, "search", vec![a(0), a(1)]).await,
+        "suggestions" => yt(ctx, "suggestions", vec![a(0)]).await,
+        "album" => yt(ctx, "album", vec![a(0)]).await,
+        "playlist" => yt(ctx, "playlist", vec![a(0)]).await,
+        "artist" => yt(ctx, "artist", vec![a(0)]).await,
+        "up-next" => yt(ctx, "upNext", vec![a(0)]).await,
+        "refresh-stream" => {
+            let opts = json!({ "fresh": true, "maxKbps": max_kbps(ctx) });
+            yt(ctx, "resolveStream", vec![a(0), opts])
+                .await
+                .map(|r| r.map(|_| json!(true)))
+        }
+        "account" => yt(ctx, "account", vec![]).await,
+        "library" => yt(ctx, "library", vec![]).await,
+        "history" => yt(ctx, "history", vec![]).await,
+        "rate" => yt(ctx, "rate", vec![a(0), a(1)]).await,
+        "account-playlists" => yt(ctx, "accountPlaylists", vec![]).await,
+        "yt-playlist-add" => yt(ctx, "addToAccountPlaylist", vec![a(0), a(1)]).await,
+        "yt-playlist-delete" => yt(ctx, "deleteAccountPlaylist", vec![a(0)]).await,
+        "yt-playlist-rename" => yt(ctx, "renameAccountPlaylist", vec![a(0), a(1)]).await,
+        "yt-playlist-create" => yt(ctx, "createAccountPlaylist", vec![a(0), a(1)]).await,
+        "yt-feedback" => yt(ctx, "sendFeedback", vec![a(0)]).await,
+        _ => None,
+    }
+}
+
+/// `prefetch` y `stream-info` con YouTube de verdad (lo de las descargas ya se miró antes).
+pub async fn handle_real_stream(ctx: &Ctx, ch: &str, id: &Value) -> Option<ChannelResult> {
+    match ch {
+        "prefetch" => {
+            let opts = json!({ "maxKbps": max_kbps(ctx) });
+            yt(ctx, "resolveStream", vec![id.clone(), opts])
+                .await
+                .map(|r| r.map(|_| json!(true)))
+        }
+        "stream-info" => yt(ctx, "streamInfo", vec![id.clone()]).await,
+        _ => None,
+    }
 }
 
 /// Modo mock: `src/mock.js`.

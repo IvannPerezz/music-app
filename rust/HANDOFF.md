@@ -16,10 +16,16 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
 - YouTube en modo mock (4a) terminado: en mock, la app de Tauri ya tiene casi todo. Fallback de
   las grabaciones: 15,5 % (Spotify, `yt-covers`, copia de configuración y llamadas al YouTube
   de verdad).
-- Siguiente, a elegir con Iván: **Spotify** (mock y de verdad; la prueba de humo le inyecta
-  canciones con `globalThis.__mockSpotifyExtra` en el proceso principal: hace falta otro
-  mecanismo para Tauri) o **YouTube de verdad** (4b, ADR-013: youtubei.js y BotGuard en
-  webviews ocultos; mirar `research/youtube.md`).
+- YouTube de verdad en marcha (4b, ADR-030): `src/yt.js` en la ventana oculta `yt` (protocolo
+  `bcyt`, `rust/app/src/ytweb/`). Catálogo sin sesión comprobado en vivo contra Electron.
+- Siguiente: audio (4c: proveedor de PO tokens con BotGuard, proxy en Rust), login (4d) y
+  Spotify. Probar con la sesión de Iván solo con su permiso.
+- Probar sin ventanas: `BITCHORD_HIDE_WINDOW=1` y lanzar el .exe de desarrollo con
+  `Start-Process -WindowStyle Hidden` (si no, sale su consola). `BITCHORD_YT_CHECK=<salida>` y
+  `BITCHORD_YT_CHECK_IN=<grabación>` + `BITCHORD_YT_CHECK_CH=<canales>` repiten llamadas grabadas;
+  `compare-live.mjs` las compara.
+- Ojo: `host.js` sustituye `fetch`, pero el IPC de Tauri también lo usa: las URLs de
+  `ipc.localhost` van al fetch original (si no, la página se bloquea).
 - `ipc-replay`: las pasadas `smoke-*` se reproducen con `BITCHORD_MOCK_ACCOUNT=1`; un canal que
   responde «no portado» en ese modo cuenta como pendiente.
 - Casos: `"env"` pone variables de entorno; `"$USERDATA"` en los archivos de partida es la

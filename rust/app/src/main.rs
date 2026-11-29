@@ -2,6 +2,8 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::sync::Arc;
+
 use bitchord::{dispatch, Ctx};
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder};
@@ -122,12 +124,91 @@ fn ui_check_report(app: AppHandle, report: Value) {
     app.exit(0);
 }
 
+mod ytweb;
+
+#[tauri::command]
+async fn yt_fetch(req: ytweb::FetchReq) -> Result<Value, String> {
+    Ok(ytweb::fetch(req).await)
+}
+
+#[tauri::command]
+fn yt_reply(yt: State<'_, Arc<ytweb::YtWeb>>, id: u64, ok: bool, value: Value) {
+    yt.reply(id, ok, value);
+}
+
+#[tauri::command]
+fn yt_ready(yt: State<'_, Arc<ytweb::YtWeb>>) {
+    yt.set_ready();
+}
+
+#[tauri::command]
+fn yt_log(line: String) {
+    eprintln!("[yt-página] {line}");
+}
+
+#[tauri::command]
+fn yt_event(app: AppHandle, event: String, payload: Value) {
+    use tauri::Emitter;
+    let _ = app.emit(&event, payload);
+}
+
+/// `BITCHORD_YT_CHECK=<archivo>`: sin ventanas visibles, unas llamadas a YouTube de verdad por
+/// `dispatch`; escribe las respuestas (JSON por línea) y sale.
+/// Con `BITCHORD_YT_CHECK_IN=<grabación .jsonl>`, las llamadas de esa grabación (en orden, sin las
+/// de la interfaz), para comparar con Electron en vivo.
+async fn yt_check(app: AppHandle, ctx: Ctx, out: std::path::PathBuf) {
+    let mut calls: Vec<(String, Vec<Value>)> = vec![
+        ("yt-status".into(), vec![]),
+        ("home".into(), vec![]),
+        ("search".into(), vec![json!("lua vega"), json!("all")]),
+        ("suggestions".into(), vec![json!("bad bun")]),
+        ("account".into(), vec![]),
+    ];
+    if let Some(input) = std::env::var_os("BITCHORD_YT_CHECK_IN") {
+        let only: Vec<String> = std::env::var("BITCHORD_YT_CHECK_CH")
+            .unwrap_or_default()
+            .split(',')
+            .map(str::to_owned)
+            .collect();
+        calls = std::fs::read_to_string(input)
+            .unwrap_or_default()
+            .lines()
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+            .filter_map(|v| Some((v["ch"].as_str()?.to_owned(), v["args"].as_array()?.clone())))
+            .filter(|(ch, _)| only.contains(ch))
+            .collect();
+    }
+    let mut lines = Vec::new();
+    for (ch, args) in calls {
+        let ch = ch.as_str();
+        let t0 = std::time::Instant::now();
+        let res = dispatch(&ctx, ch, &args).await;
+        lines.push(
+            json!({ "ch": ch, "args": args, "res": res, "ms": t0.elapsed().as_millis() as u64 })
+                .to_string(),
+        );
+    }
+    let _ = std::fs::write(out, lines.join("\n") + "\n");
+    app.exit(0);
+}
+
 /// `Host` de la app real: diálogos y reinicio con Tauri.
 struct TauriHost {
     app: std::sync::OnceLock<AppHandle>,
+    yt: Arc<ytweb::YtWeb>,
 }
 
 impl bitchord::Host for TauriHost {
+    fn yt_call(&self, name: &str, args: Vec<Value>) -> bitchord::BoxFuture<Result<Value, String>> {
+        let app = self.app.get().cloned();
+        let yt = self.yt.clone();
+        let name = name.to_owned();
+        Box::pin(async move {
+            let app = app.ok_or("la app aún no ha arrancado")?;
+            yt.call(&app, &name, args).await
+        })
+    }
+
     fn pick_folder(&self, title: &str) -> Option<std::path::PathBuf> {
         use tauri_plugin_dialog::DialogExt;
         let app = self.app.get()?;
@@ -200,18 +281,48 @@ impl bitchord::Host for TauriHost {
 }
 
 fn main() {
-    let host = std::sync::Arc::new(TauriHost {
+    let yt = Arc::new(ytweb::YtWeb::default());
+    let host = Arc::new(TauriHost {
         app: std::sync::OnceLock::new(),
+        yt: yt.clone(),
     });
     let ctx = Ctx::from_env(host.clone());
+    yt.set_lang(&ctx.lang());
+    // Sin ventanas visibles (pruebas): BITCHORD_HIDE_WINDOW=1, como en la grabación de casos.
+    let hidden = std::env::var("BITCHORD_HIDE_WINDOW").as_deref() == Ok("1");
+    let yt_check_out = std::env::var_os("BITCHORD_YT_CHECK").map(std::path::PathBuf::from);
+    let ctx_check = ctx.clone();
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .register_asynchronous_uri_scheme_protocol("bcyt", |_ctx, req, responder| {
+            let path = req.uri().path().to_owned();
+            std::thread::spawn(move || {
+                let (status, kind, body) = ytweb::serve(&path);
+                let resp = tauri::http::Response::builder().status(status).header("Content-Type", kind).body(body);
+                if let Ok(r) = resp {
+                    responder.respond(r);
+                }
+            });
+        })
         .manage(ctx.clone())
+        .manage(yt.clone())
         .setup(move |app| {
             let _ = host.app.set(app.handle().clone());
-            tauri::async_runtime::spawn(async move { bitchord::startup(&ctx, true) });
+            let startup_ctx = ctx.clone();
+            tauri::async_runtime::spawn(async move { bitchord::startup(&startup_ctx, true) });
+            if !ctx.mock {
+                if let Err(e) = yt.open(app.handle()) {
+                    eprintln!("[yt] no se pudo abrir la ventana de YouTube: {e}");
+                }
+            }
+            if let Some(out) = yt_check_out.clone() {
+                let handle = app.handle().clone();
+                let c = ctx_check.clone();
+                tauri::async_runtime::spawn(async move { yt_check(handle, c, out).await });
+            }
             let w = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+                .visible(!hidden)
                 .title("BitChord")
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(900.0, 600.0)
@@ -235,7 +346,17 @@ fn main() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![bc, bc_raw, bc_send, ui_check_report])
+        .invoke_handler(tauri::generate_handler![
+            bc,
+            bc_raw,
+            bc_send,
+            ui_check_report,
+            yt_fetch,
+            yt_reply,
+            yt_ready,
+            yt_event,
+            yt_log
+        ])
         .run(tauri::generate_context!())
         .unwrap_or_else(|e| {
             eprintln!("[bitchord] error: {e}");

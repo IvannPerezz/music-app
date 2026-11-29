@@ -266,3 +266,19 @@ falso local y se compara lo enviado. Discord: una tubería falsa que hace de Dis
 mensajes. Nunca se envía nada a las cuentas de Iván.
 Consequences: Las URL base de esos servicios y el nombre de la tubería de Discord tienen que
 poder cambiarse con variables de entorno en las dos versiones (en `main.js` solo en `rust-port`).
+
+## ADR-030: `src/yt.js` tal cual en una ventana oculta, con `fetch` por Rust
+Status: accepted (2026-11-29). Concreta ADR-013 para la fase 1.
+Context: youtubei.js 18.1.0 trae `bundle/browser.js` (ESM sin dependencias). `src/yt.js` solo
+importa youtubei.js, `node:vm` (descifrado) e `i18n.js`. Una página no puede pedir a YouTube por
+CORS, y en el navegador `fetch` no deja poner User-Agent, Origin ni Cookie.
+Decision: Una ventana oculta de Tauri carga `src/yt.js` sin cambios desde un protocolo propio
+(`bcyt`) con un import map: `youtubei.js` → `bundle/browser.js`, `node:vm` → `new Function`,
+`i18n.js` → el mismo diccionario. Su `fetch` global lo hace Rust (`reqwest`), con todas las
+cabeceras. `Platform.shim.server = true`, para que youtubei.js mande las mismas cabeceras que en
+Node. Cada canal real de YouTube llama a la misma función de `yt.js` en esa ventana. El
+cortacircuitos, la orquestación de clientes y la caché siguen en `yt.js` (JS) en esta fase.
+Consequences: Lo que hace YouTube es lo mismo que en Electron, salvo: el descifrado sin límite
+de 5 s (no hay `vm` con `timeout`), y la caché de youtubei.js en IndexedDB del webview en vez
+de archivos. Se comprueba en vivo, llamada a llamada contra Electron, como las letras (ADR-029).
+Para el instalador, los archivos que sirve `bcyt` se tendrán que empaquetar.

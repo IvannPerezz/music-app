@@ -40,6 +40,11 @@ pub fn set(ctx: &Ctx, args: &[Value]) -> ChannelResult {
     if let Some(on) = patch.get("discordRpc") {
         ctx.discord.set_enabled(js::truthy(on));
     }
+    // `applyYtConfig()` al cambiar el idioma o la región de YouTube Music.
+    if !ctx.mock && (patch.get("language").is_some() || patch.get("region").is_some()) {
+        let c = ctx.clone();
+        tokio::spawn(async move { super::youtube::configure(&c).await });
+    }
     super::local::settings_changed(ctx, &patch, &before);
     Ok(next)
 }

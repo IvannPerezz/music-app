@@ -1,0 +1,18 @@
+{
+  "mock": false,
+  "seed": { "settings.json": "{\"discordRpc\":false,\"updateCheck\":false}" },
+  "calls": [
+    ["search", "lua vega", "all"],
+    ["search", "bohemian rhapsody", "songs"],
+    ["search", "rosalía", "albums"],
+    ["search", "zzqx nada 93847", "all"],
+    ["suggestions", "bad bun"],
+    ["suggestions", "ñ"],
+    ["album", "MPREb_9nqEki4ZDpp"],
+    ["artist", "UC7PZp6vdHhAUPWPElYckdsg"],
+    ["playlist", "RDCLAK5uy_kmPRjHDECIcuVwnKsx2Ng7fyNgFKWNJFs"],
+    ["upNext", "dQw4w9WgXcQ"],
+    ["account"],
+    ["accountPlaylists"]
+  ]
+}
