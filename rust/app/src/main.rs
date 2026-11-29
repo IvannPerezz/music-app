@@ -31,6 +31,18 @@ async fn bc_raw(
     let win = app.get_webview_window("main");
     let arg = args.first().cloned().unwrap_or(Value::Null);
     Ok(match ch.as_str() {
+        // `proxyPort` cuando el servidor ya escucha (main.js espera a `started`).
+        "proxy-port" => {
+            let mut waited = 0;
+            while bitchord::proxy::port().get().is_none() && waited < 100 {
+                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+                waited += 1;
+            }
+            bitchord::proxy::port()
+                .get()
+                .map(|p| json!(p))
+                .unwrap_or(Value::Null)
+        }
         "app-info" => json!({
             "version": ctx.version,
             "electron": Value::Null,
@@ -141,6 +153,24 @@ fn yt_ready(yt: State<'_, Arc<ytweb::YtWeb>>) {
     yt.set_ready();
 }
 
+mod potoken;
+
+#[tauri::command]
+fn bg_reply(pt: State<'_, Arc<potoken::PoToken>>, id: u64, ok: bool, value: Value) {
+    pt.reply(id, ok, value);
+}
+
+/// `potoken.tokensFor(videoId)` para `yt.js`.
+#[tauri::command]
+async fn yt_potoken(
+    app: AppHandle,
+    pt: State<'_, Arc<potoken::PoToken>>,
+    video_id: String,
+) -> Result<Value, String> {
+    let pt = pt.inner().clone();
+    Ok(pt.tokens_for(&app, &video_id).await)
+}
+
 #[tauri::command]
 fn yt_log(line: String) {
     eprintln!("[yt-página] {line}");
@@ -163,6 +193,8 @@ async fn yt_check(app: AppHandle, ctx: Ctx, out: std::path::PathBuf) {
         ("search".into(), vec![json!("lua vega"), json!("all")]),
         ("suggestions".into(), vec![json!("bad bun")]),
         ("account".into(), vec![]),
+        ("prefetch".into(), vec![json!("dQw4w9WgXcQ")]),
+        ("stream-info".into(), vec![json!("dQw4w9WgXcQ")]),
     ];
     if let Some(input) = std::env::var_os("BITCHORD_YT_CHECK_IN") {
         let only: Vec<String> = std::env::var("BITCHORD_YT_CHECK_CH")
@@ -189,6 +221,8 @@ async fn yt_check(app: AppHandle, ctx: Ctx, out: std::path::PathBuf) {
         );
     }
     let _ = std::fs::write(out, lines.join("\n") + "\n");
+    // Margen para que BitChord caliente BotGuard (a los 3 s) y se vea en el registro.
+    tokio::time::sleep(std::time::Duration::from_secs(8)).await;
     app.exit(0);
 }
 
@@ -307,6 +341,7 @@ fn main() {
         })
         .manage(ctx.clone())
         .manage(yt.clone())
+        .manage(Arc::new(potoken::PoToken::default()))
         .setup(move |app| {
             let _ = host.app.set(app.handle().clone());
             let startup_ctx = ctx.clone();
@@ -315,6 +350,19 @@ fn main() {
                 if let Err(e) = yt.open(app.handle()) {
                     eprintln!("[yt] no se pudo abrir la ventana de YouTube: {e}");
                 }
+                // Como main.js: calentar la sesión de YouTube y, a los 3 s, BotGuard.
+                let (handle, ytw) = (app.handle().clone(), yt.clone());
+                tauri::async_runtime::spawn(async move {
+                    if let Err(e) = ytw.call(&handle, "warm", vec![]).await {
+                        eprintln!("[yt] init failed {e}");
+                    }
+                });
+                let handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+                    let pt = handle.state::<Arc<potoken::PoToken>>().inner().clone();
+                    pt.warm_up(&handle).await;
+                });
             }
             if let Some(out) = yt_check_out.clone() {
                 let handle = app.handle().clone();
@@ -355,7 +403,9 @@ fn main() {
             yt_reply,
             yt_ready,
             yt_event,
-            yt_log
+            yt_log,
+            bg_reply,
+            yt_potoken
         ])
         .run(tauri::generate_context!())
         .unwrap_or_else(|e| {

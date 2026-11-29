@@ -66,8 +66,14 @@ pub async fn handle_any(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelRe
                 }
                 return Some(Ok(Value::Object(m)));
             }
+            if let Some(alt) = ctx
+                .sources
+                .used_for(&id)
+                .filter(|a| a["client"] == json!("JioSaavn"))
+            {
+                return Some(Ok(alt));
+            }
             if !ctx.mock {
-                // (sources.usedFor, JioSaavn: grupo Audio y proxy.)
                 return handle_real_stream(ctx, ch, &json!(id)).await;
             }
             Ok(mock_yt::stream_info())

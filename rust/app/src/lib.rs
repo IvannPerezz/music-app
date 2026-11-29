@@ -26,8 +26,10 @@ pub mod mux;
 pub mod nodepath;
 pub mod os_crypt;
 pub mod playlists;
+pub mod proxy;
 pub mod scrobble;
 pub mod settings;
+pub mod sources;
 pub mod updater;
 pub mod webdav;
 
@@ -124,6 +126,7 @@ pub struct Ctx {
     pub updater: Arc<updater::Updater>,
     pub playlists: Arc<playlists::Playlists>,
     pub auth: Arc<auth::Auth>,
+    pub sources: Arc<sources::Sources>,
     pub host: Arc<dyn Host>,
 }
 
@@ -161,6 +164,7 @@ impl Ctx {
             updater: Arc::new(updater::Updater::default()),
             playlists: Arc::new(playlists::Playlists::new(&user_data_for_new)),
             auth: Arc::new(auth::Auth::new(&user_data_for_new)),
+            sources: Arc::new(sources::Sources::default()),
             host,
         }
     }
@@ -198,6 +202,15 @@ pub fn startup(ctx: &Ctx, rescan_later: bool) {
     if !ctx.mock {
         let c = ctx.clone();
         tokio::spawn(async move { channels::youtube::configure(&c).await });
+    }
+    if rescan_later {
+        // El servidor de audio e imágenes (en ipc-replay no hace falta).
+        let c = ctx.clone();
+        tokio::spawn(async move {
+            if let Err(e) = proxy::start(c).await {
+                eprintln!("[proxy] no arranca: {e}");
+            }
+        });
     }
     channels::local::apply_watch(ctx);
     let has_folders = ctx

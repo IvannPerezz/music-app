@@ -20,6 +20,17 @@ pub fn client() -> &'static reqwest::Client {
 pub struct Response {
     pub status: u16,
     pub body: Vec<u8>,
+    pub headers: reqwest::header::HeaderMap,
+}
+
+impl Response {
+    /// `r.headers.get(name)`.
+    pub fn header(&self, name: &str) -> Option<String> {
+        self.headers
+            .get(name)
+            .and_then(|v| v.to_str().ok())
+            .map(str::to_owned)
+    }
 }
 
 impl Response {
@@ -46,8 +57,13 @@ pub async fn get(url: &str, headers: &[(&str, &str)], timeout: Duration) -> Opti
     }
     let r = req.send().await.ok()?;
     let status = r.status().as_u16();
+    let headers = r.headers().clone();
     let body = r.bytes().await.ok()?.to_vec();
-    Some(Response { status, body })
+    Some(Response {
+        status,
+        body,
+        headers,
+    })
 }
 
 /// POST con cuerpo. Sin tiempo máximo propio (como `fetch` sin `signal`): el del cliente, 60 s.
@@ -61,8 +77,13 @@ pub async fn post(url: &str, headers: &[(&str, &str)], body: String) -> Option<R
     }
     let r = req.send().await.ok()?;
     let status = r.status().as_u16();
+    let headers = r.headers().clone();
     let body = r.bytes().await.ok()?.to_vec();
-    Some(Response { status, body })
+    Some(Response {
+        status,
+        body,
+        headers,
+    })
 }
 
 /// Los enteros que JS no puede guardar exactos pasan a doble, como al hacer `JSON.parse`.

@@ -71,6 +71,13 @@ fn serve_inner(path: &str) -> (u16, &'static str, Vec<u8>) {
         "/shim/host.js" => return (200, js, HOST_JS.as_bytes().to_vec()),
         "/shim/vm.js" => return (200, js, shim("vm").into_bytes()),
         "/shim/i18n.js" => return (200, js, shim("i18n").into_bytes()),
+        // La página de BotGuard (src/potoken.js la carga igual, como data:).
+        "/potoken.html" => {
+            return match std::fs::read(repo_root().join("assets").join("po_token.html")) {
+                Ok(b) => (200, "text/html; charset=utf-8", b),
+                Err(_) => (404, "text/plain", Vec::new()),
+            }
+        }
         _ => {}
     }
     let allowed = path == "/node_modules/youtubei.js/bundle/browser.js"

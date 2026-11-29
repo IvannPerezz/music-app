@@ -6,6 +6,12 @@ import * as yt from '/src/yt.js';
 
 const { invoke } = window.__TAURI__.core;
 
+// Los mensajes de yt.js (console.log/warn/error) al registro de la app, como en Electron.
+for (const level of ['log', 'warn', 'error']) {
+  const orig = console[level].bind(console);
+  console[level] = (...a) => { orig(...a); window.__ytLog?.(`[${level}] ` + a.map((x) => (typeof x === 'string' ? x : x?.message || JSON.stringify(x))).join(' ')); };
+}
+
 // Las mismas cabeceras que en Node (User-Agent, Origin…): HTTPClient las pone si server es true.
 Platform.shim.server = true;
 
@@ -82,7 +88,12 @@ const calls = {
   createAccountPlaylist: (title, ids) => yt.createAccountPlaylist(title, ids || [], { description: 'Creada con BitChord' }),
   searchSongs: (q) => yt.searchSongs(q),
   ytLyrics: (id) => yt.ytLyrics(id),
+  markRefused: (id, client) => yt.markRefused(id, client),
+  // `yt.client()` al arrancar, como main.js (calienta la sesión de YouTube).
+  warm: () => yt.client().then(() => true),
 };
+// Los PO tokens los genera Rust con BotGuard (src/potoken.js → rust/app/src/potoken.rs).
+yt.setPoTokenProvider({ tokensFor: (videoId) => invoke('yt_potoken', { videoId }) });
 // Los valores van como JSON: undefined no viaja, así que se marca.
 const wire = (v) => (v === undefined ? { $undefined: true } : v);
 const log = (m) => window.__ytLog?.(m);

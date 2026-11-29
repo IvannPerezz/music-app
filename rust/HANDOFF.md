@@ -18,8 +18,8 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
   de verdad).
 - YouTube de verdad en marcha (4b, ADR-030): `src/yt.js` en la ventana oculta `yt` (protocolo
   `bcyt`, `rust/app/src/ytweb/`). Catálogo sin sesión comprobado en vivo contra Electron.
-- Siguiente: audio (4c: proveedor de PO tokens con BotGuard, proxy en Rust), login (4d) y
-  Spotify. Probar con la sesión de Iván solo con su permiso.
+- Audio hecho (4c): `potoken.rs`, `sources.rs`, `proxy.rs`; suena con YouTube de verdad.
+- Siguiente: login (4d), canvas (4e) y Spotify. Probar con la sesión de Iván solo con su permiso.
 - Probar sin ventanas: `BITCHORD_HIDE_WINDOW=1` y lanzar el .exe de desarrollo con
   `Start-Process -WindowStyle Hidden` (si no, sale su consola). `BITCHORD_YT_CHECK=<salida>` y
   `BITCHORD_YT_CHECK_IN=<grabación>` + `BITCHORD_YT_CHECK_CH=<canales>` repiten llamadas grabadas;
