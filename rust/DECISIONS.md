@@ -1,0 +1,198 @@
+# Decisiones del port a Rust
+
+Cada decisión es un ADR corto, numerado en orden y nunca renumerado. Si una decisión cambia, se
+añade un ADR nuevo que la sustituye. Este archivo es la fuente de verdad del port.
+
+## ADR-001: Tauri como forma de la app
+Status: accepted (2026-11-29)
+Context: BitChord es una app Electron. La interfaz (`renderer/`, ~7.000 líneas de HTML/CSS/JS) no
+se puede grabar y comparar como un CLI o un servidor, y reescribirla en una UI nativa de Rust sería
+casi otra app. El proceso principal (`main.js`, `src/`) sí es lógica portable.
+Decision: La app en Rust es una app Tauri: el backend (lo que hoy hacen `main.js` y `src/`) en
+Rust, y la interfaz actual de `renderer/` dentro del webview (WebView2 en Windows).
+Consequences: `renderer/` se queda en JS/HTML/CSS (unidad `keep`); solo cambia cómo llama al
+backend. Electron, `preload.cjs` y los IPC de Electron desaparecen al final.
+
+## ADR-002: Investigar YouTube antes de decidir cómo portarlo
+Status: accepted (2026-11-29)
+Context: `src/yt.js` depende de youtubei.js 18 (inicio, búsqueda, biblioteca, `resolveStream`),
+y `src/potoken.js` genera PO tokens con BotGuard en una ventana oculta. Es el núcleo de la app y
+lo más frágil frente a cambios de YouTube.
+Decision: Investigar primero las opciones en Rust (crates de YouTube, PO tokens en un webview
+oculto de Tauri, conservar una parte en JS). Mientras tanto se portan las unidades que no
+dependen de YouTube. El cortacircuitos de 429/403 y el orden de `CLIENTS` se conservan tal cual.
+Consequences: `src/yt.js`, `src/potoken.js`, `src/proxy.js` y lo que dependa de ellos esperan a
+`research/youtube.md` y a un ADR nuevo.
+
+## ADR-003: Alcance completo, actualizador de Tauri
+Status: accepted (2026-11-29)
+Context: La app tiene descargas, música local, letras, Spotify, Discord, scrobbling, Automix y
+visualizador. El sistema de actualización (`loader.js`, `update.bin`, `current.txt`) existe por
+cómo Electron bloquea `app.asar`.
+Decision: Se portan todas las funciones actuales. `loader.js` y el sistema `update.bin` se
+sustituyen por el actualizador de Tauri, que lee las releases de GitHub de IvannPerezz/music-app.
+Consequences: `loader.js` (bloqueado por código dinámico) no se porta: se reemplaza. Los
+scripts de empaquetado (`scripts/`) se sustituyen por el empaquetado de Tauri.
+
+## ADR-004: Trabajo en la rama `rust-port`
+Status: accepted (2026-11-29)
+Context: Iván trabaja desde más de un ordenador, y `main` publica versiones Electron.
+Decision: Todo el port va en la rama `rust-port` del mismo repositorio, bajo `rust/`.
+Consequences: `main` sigue publicando versiones Electron. Antes de cada ola se trae `main` a
+`rust-port` y se ejecuta `rust-anything map` para ver qué cambió en el original.
+
+## ADR-005: Paradas después de cada ola
+Status: accepted (2026-11-29)
+Context: El port durará muchas sesiones.
+Decision: Se para para el visto bueno de Iván después de cada ola del plan, con informe de
+unidades portadas, resultados de gate y diff, y lo que falta. Se actualizan `MAP.md` y
+`HANDOFF.md` en cada parada.
+Consequences: Ninguna ola empieza sin su visto bueno.
+
+## ADR-006: Solo Windows x64; Electron sigue siendo la oficial hasta la paridad
+Status: accepted (2026-11-29)
+Context: BitChord se usa en Windows.
+Decision: Objetivo único Windows x64. La versión Electron sigue siendo la oficial hasta que la de
+Rust haga lo mismo; Iván decide cuándo cambiar.
+Consequences: No hace falta compatibilidad con macOS ni Linux. El cambio final lo decide Iván.
+
+## ADR-007: Criterio de equivalencia
+Status: accepted (2026-11-29)
+Context: Hay que decidir qué cuenta como "igual" al comparar el backend de Rust con el de JS.
+Decision: Cada función del backend devuelve el mismo valor JSON que el original; el orden de las
+claves no cuenta salvo donde la interfaz depende de él. Los textos que ve el usuario y los
+errores que muestra la interfaz coinciden exactamente.
+Consequences: `record` y `diff` comparan valores JSON. Un orden que sí llega a la interfaz
+(listas, claves que se pintan en orden) se conserva con `Vec` o `indexmap`.
+
+## ADR-008: `window.bc` se conserva con un shim sobre Tauri
+Status: accepted (2026-11-29)
+Context: La interfaz llama al backend con `api('canal', …)` sobre `window.bc` (lista `channels`
+de `preload.cjs`) y escucha eventos main→renderer (lista `on`).
+Decision: Mismos nombres de canal y de evento. Un shim pequeño en JS sustituye a `preload.cjs`
+y traduce `window.bc` a `invoke` y eventos de Tauri.
+Consequences: `renderer/` apenas cambia. Cada canal IPC de `main.js` es un comando de Tauri.
+
+## ADR-009: Mismos datos en `%APPDATA%\BitChord`
+Status: accepted (2026-11-29)
+Context: Iván no debe perder ajustes, música local, portadas ni descargas al cambiar de app.
+Decision: La app en Rust usa la misma carpeta y los mismos formatos (ajustes, índice local,
+portadas de playlists, descargas, `bitchord.log`). `auth.bin` se decide aparte, con
+`research/electron-to-tauri.md`.
+Consequences: Los formatos en disco son contrato: se graban y se comparan como el resto.
+
+## ADR-010: Reproducción por el proxy local
+Status: accepted (2026-11-29)
+Context: El `<audio>` de la interfaz lee de `src/proxy.js` en `127.0.0.1:47831`.
+Decision: Se mantiene el modelo: el proxy (`/stream`, `/local`, `/cover`, `/plcover`,
+`/webdav`…) se reescribe en Rust, con rangos y el cambio de cliente a mitad de canción.
+Consequences: Las rutas, códigos de estado y cabeceras del proxy son contrato y se graban como
+casos HTTP.
+
+## ADR-011: Automix y visualizador se quedan en el webview
+Status: accepted (2026-11-29)
+Context: `renderer/automix/` (análisis, motor, vendor) y `renderer/visualizer/` corren en la
+interfaz; los `vendor/` usan código dinámico.
+Decision: Se quedan en JS dentro del webview. Solo pasa a Rust lo que hoy está en el proceso
+principal (`main.js`, `src/`).
+Consequences: Estas unidades son `keep`; no se portan.
+
+## ADR-012: Modo mock en Rust y base asíncrona
+Status: accepted (2026-11-29)
+Context: `npm run mock` y la prueba de humo con capturas (`tests/smoke.mjs`) permiten probar sin
+internet.
+Decision: El modo mock se porta al backend de Rust para que la prueba de humo funcione contra la
+app de Tauri. Base: tokio (asíncrono), axum (servidor HTTP del proxy y del mock), reqwest
+(cliente HTTP).
+Consequences: Los datos de prueba de `src/mock.js` se conservan.
+
+## ADR-013: youtubei.js y BotGuard en webviews ocultos como paso intermedio
+Status: accepted (2026-11-29)
+Context: `research/youtube.md`: ningún crate de Rust cubre los clientes `2AMB`, los tokens
+ligados al vídeo, el inicio de YTM y la escritura en la cuenta a la vez.
+Decision: youtubei.js 18 (build web, con un `fetch` que delega en un comando Rust) y
+`assets/po_token.html` corren en dos ventanas ocultas de Tauri. En Rust desde el principio: el
+transporte HTTP, el cortacircuitos, el proxy, `probe()`, el orden de `CLIENTS` y el gestor de PO
+tokens. Más tarde se pasan a Rust por partes (primero los `/player` móviles, luego la cuenta con
+ytmapi-rs), cada parte con `record`/`diff` contra la salida de youtubei.js.
+Consequences: No hace falta Node. El plan B (sidecar Node o V8 embebido) se decide solo si los
+prototipos de ADR-014 fallan. Los crates de un solo mantenedor se deciden al llegar a esa fase.
+
+## ADR-014: Ola de prototipos antes de portar
+Status: accepted (2026-11-29)
+Context: `research/electron-to-tauri.md` y `research/youtube.md` señalan riesgos que solo se
+comprueban en el PC de Iván.
+Decision: Antes de portar ninguna unidad se prueban: (a) login de Google en WebView2 con UA de
+Firefox, (b) audio sin cortes con la ventana minimizada o en la bandeja más de 5 min, (c)
+`navigator.mediaSession` en los controles multimedia de Windows, (d) BotGuard genera tokens
+válidos desde Tauri. Si alguno falla, se para y se decide el plan B.
+Consequences: Los prototipos viven en `rust/prototypes/` y no forman parte de la app.
+
+## ADR-015: Grabar con youtubei.js 18.1.0
+Status: accepted (2026-11-29)
+Context: La app usa hoy youtubei.js 18.1.0; existe la 18.3.0.
+Decision: El comportamiento de referencia se graba con la 18.1.0. Actualizar se hace aparte, en
+`main`, y después se vuelve a grabar.
+Consequences: Una actualización en `main` implica `record` de nuevo para las unidades de YouTube.
+
+## ADR-016: Spotify se vuelve a vincular
+Status: accepted (2026-11-29)
+Context: La sesión de Spotify no pasa de Electron a Tauri.
+Decision: Iván vuelve a vincular Spotify una vez tras el cambio.
+Consequences: No se migra la sesión de Spotify.
+
+## ADR-017: Versión puente 0.6.71 para cola, posición e historial
+Status: accepted (2026-11-29)
+Context: El `localStorage` de la interfaz (`bc.*`) no pasa a Tauri, porque cambia el origen.
+Decision: Una versión Electron 0.6.71 guarda esas claves en un JSON que la app Tauri importa en su
+primer arranque. Se publica cerca del cambio final.
+Consequences: La app Tauri tiene un importador de ese JSON.
+
+## ADR-018: Las dos apps conviven
+Status: accepted (2026-11-29)
+Context: Durante la prueba Iván tiene que poder volver a Electron.
+Decision: Las dos apps comparten `%APPDATA%\BitChord`. La de Tauri vuelve a escribir `auth.bin`
+en formato `v10` y tiene su propio acceso directo y su propio AUMID durante la prueba. El
+`EBWebView` de Tauri va en `%LOCALAPPDATA%\<identifier>`.
+Consequences: Los formatos en disco no pueden cambiar de forma incompatible.
+
+## ADR-019: Botones de la barra de título en HTML
+Status: accepted (2026-11-29)
+Context: Tauri no tiene `titleBarOverlay`, así que no existe el modo `windowButtons:'windows'`.
+Decision: Ese modo pasa a botones dibujados en HTML con el mismo aspecto.
+Consequences: `renderer/` cambia en la barra de título.
+
+## ADR-020: `tauri-plugin-updater` con clave de firma
+Status: accepted (2026-11-29)
+Context: ADR-003 sustituye `loader.js`/`update.bin` por el actualizador de Tauri, que exige
+firmar las actualizaciones.
+Decision: `tauri-plugin-updater` con las releases de GitHub. Se genera una clave de firma; la
+privada la guarda Iván como secreto, fuera del repositorio.
+Consequences: La clave pública va en la configuración de Tauri; sin la privada no se publica.
+
+## ADR-021: Alternativa si Google bloquea el login en WebView2
+Status: accepted (2026-11-29)
+Context: Microsoft documenta que Google puede bloquear el inicio de sesión en WebView2.
+Decision: Si falla, se usa la opción que ya existe de pegar la cookie, con un botón que abre el
+navegador del sistema para copiarla.
+Consequences: La ventana de login de Google se conserva solo si el prototipo (a) funciona.
+
+## ADR-022: Se quita la opción "GPU dedicada"
+Status: accepted (2026-11-29)
+Context: `force_high_performance_gpu` no está garantizado en WebView2.
+Decision: Se quita la opción; si hace falta, se usa la preferencia de gráficos por aplicación de
+Windows.
+Consequences: `renderer/` pierde ese ajuste.
+
+## ADR-023: Login de Google en WebView2 sin disfraz de Firefox
+Status: accepted (2026-11-29)
+Context: Prototipo (a) de ADR-014. Con la identidad de Firefox de `src/auth.js` y
+`src/login-preload.cjs` (UA, `userAgentData`, `window.chrome`…), Google rechaza el inicio de
+sesión en WebView2 (`accounts.google.com/v3/signin/rejected`). Sin cambiar nada (WebView2 se
+presenta como Edge) el inicio de sesión funciona y deja `SAPISID`.
+Decision: La ventana de login de la app Tauri usa WebView2 tal cual: sin `user_agent` propio ni
+script de inicio. `LOGIN_UA` y `src/login-preload.cjs` no se portan. ADR-021 queda como reserva
+si Google lo bloquea más adelante.
+Consequences: La unidad `src/auth.js` cambia de comportamiento a propósito en este punto; los
+demás pasos (esperar a `music.youtube.com`, exigir `SAPISID` o `__Secure-3PAPISID`, guardar la
+cookie) se conservan.

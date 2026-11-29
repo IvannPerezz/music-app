@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Ventana principal y ventana oculta de BotGuard",
+  "windows": ["main", "potoken"],
+  "permissions": ["core:default"]
+}

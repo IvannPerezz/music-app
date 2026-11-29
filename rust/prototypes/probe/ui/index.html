@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message) + ' @' + e.lineno); });</script>
+<title>BitChord · prototipos</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font: 14px/1.45 "Segoe UI", sans-serif; background: #121218; color: #e8e8ee; margin: 0; padding: 18px 22px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.sub { color: #9a9aab; margin: 0 0 16px; }
+  section { background: #1c1c25; border: 1px solid #2c2c39; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  h2 { font-size: 15px; margin: 0 0 6px; }
+  .how { color: #a8a8b8; margin: 0 0 8px; }
+  button { background: #3b3bd1; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; margin: 2px 6px 2px 0; cursor: pointer; font: inherit; }
+  button.sec { background: #34344a; }
+  input { background: #101016; color: inherit; border: 1px solid #34344a; border-radius: 6px; padding: 5px 8px; font: inherit; width: 140px; }
+  pre { background: #101016; border-radius: 6px; padding: 8px 10px; margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; font: 12px/1.4 Consolas, monospace; }
+  .ok { color: #6ee7a0; } .bad { color: #ff8080; }
+</style>
+</head>
+<body>
+<h1>BitChord · prototipos de riesgo (ADR-014)</h1>
+<p class="sub">Registro: <span id="logfile"></span></p>
+
+<section>
+  <h2>(d) BotGuard en una ventana oculta</h2>
+  <p class="how">Genera un PO token para el vídeo, igual que src/potoken.js. No hace falta hacer nada más.</p>
+  <input id="vid" value="dQw4w9WgXcQ"> <button id="bg">Probar BotGuard</button>
+  <pre id="bgout">—</pre>
+</section>
+
+<section>
+  <h2>(b) Audio con la ventana minimizada u oculta</h2>
+  <p class="how">Pulsa «Reproducir» (tono suave con un pitido cada segundo). Después minimiza la ventana 6 minutos, o usa «Ocultar 6 min»
+    (como al mandarla a la bandeja). Al volver, el informe dice si el audio se cortó.</p>
+  <button id="play">Reproducir</button> <button id="hide" class="sec">Ocultar 6 min</button> <button id="report" class="sec">Informe</button>
+  <audio id="audio" src="http://127.0.0.1:47832/tone.wav" preload="auto"></audio>
+  <pre id="audioout">—</pre>
+</section>
+
+<section>
+  <h2>(c) Controles multimedia de Windows</h2>
+  <p class="how">Con el audio sonando, abre el panel de volumen de Windows (o pulsa una tecla multimedia del teclado).
+    Debería verse «BitChord prueba — Prototipo». Pulsa pausa/siguiente/anterior ahí y mira si aparecen abajo.</p>
+  <pre id="mediaout">—</pre>
+</section>
+
+<section>
+  <h2>(a) Inicio de sesión de Google en WebView2</h2>
+  <p class="how">Abre la ventana e inicia sesión tú mismo con tu cuenta. Cuando llegues a YouTube Music (o si Google te bloquea),
+    pulsa «Comprobar». Solo se muestran los nombres de las cookies, nunca sus valores.</p>
+  <button id="login">Abrir inicio de sesión (Firefox)</button> <button id="loginEdge">Abrir inicio de sesión (Edge)</button> <button id="check" class="sec">Comprobar</button>
+  <pre id="loginout">—</pre>
+</section>
+
+<script>
+if (!window.__TAURI__) {
+  document.body.insertAdjacentHTML('afterbegin', '<section style="border-color:#ff8080"><h2 class="bad">Esto es solo una vista previa del archivo</h2>' +
+    '<p class="how">Los botones solo funcionan dentro de la app de pruebas (ventana «BitChord · prototipos (ADR-014)»), no en el navegador.</p></section>');
+  throw new Error('fuera de Tauri');
+}
+const { invoke } = window.__TAURI__.core;
+const $ = (id) => document.getElementById(id);
+const show = (id, v, ok) => { const el = $(id); el.textContent = typeof v === 'string' ? v : JSON.stringify(v, null, 2); el.className = ok === undefined ? '' : ok ? 'ok' : 'bad'; };
+const log = (line) => invoke('log_line', { line }).catch(() => {});
+invoke('log_file').then((p) => { $('logfile').textContent = p; });
+
+// (d)
+$('bg').onclick = async () => {
+  show('bgout', 'Generando… (puede tardar unos segundos)');
+  try {
+    const r = await invoke('botguard_test', { videoId: $('vid').value.trim() });
+    const res = r.result;
+    show('bgout', `PO token de ${res.tokenBytes} bytes para ${res.videoId} (la app Electron da 85–86 hoy)\norigen: ${res.origin}\nguardado en ${r.file}\n\n` +
+      res.steps.map((s) => `${String(s.ms).padStart(6)} ms  ${s.step}`).join('\n'), res.tokenBytes >= 80 && res.tokenBytes <= 140);
+  } catch (e) { show('bgout', 'Error: ' + e, false); }
+};
+
+// (b)
+const audio = $('audio');
+const samples = []; // { wall, media, vis }
+const events = [];
+function sample() { samples.push({ wall: performance.now() / 1000, media: audio.currentTime, vis: document.visibilityState, paused: audio.paused }); }
+setInterval(() => { if (!audio.paused || samples.length) { sample(); const s = samples[samples.length - 1]; log(`[audio] t=${s.media.toFixed(1)} vis=${s.vis} paused=${s.paused}`); } }, 2000);
+for (const ev of ['waiting', 'stalled', 'pause', 'play', 'ended', 'error', 'suspend']) {
+  audio.addEventListener(ev, () => { const e = { ev, at: audio.currentTime.toFixed(1), vis: document.visibilityState }; events.push(e); log(`[audio] evento ${ev} en ${e.at} s (${e.vis})`); });
+}
+document.addEventListener('visibilitychange', () => { log(`[audio] visibilidad: ${document.visibilityState}`); if (document.visibilityState === 'visible') report(); });
+function report() {
+  if (samples.length < 2) { show('audioout', 'Sin muestras todavía: pulsa Reproducir.'); return; }
+  const first = samples[0], last = samples[samples.length - 1];
+  const wall = last.wall - first.wall, media = last.media - first.media;
+  let worst = 0;
+  for (let i = 1; i < samples.length; i++) {
+    const dw = samples[i].wall - samples[i - 1].wall, dm = samples[i].media - samples[i - 1].media;
+    if (!samples[i - 1].paused) worst = Math.max(worst, dw - dm);
+  }
+  const hidden = samples.filter((s) => s.vis === 'hidden').length;
+  const bad = events.filter((e) => ['waiting', 'stalled', 'error'].includes(e.ev) || (e.ev === 'pause' && !userPaused));
+  const ok = wall > 0 && media / wall > 0.97 && worst < 3 && !bad.length;
+  const text = `Tiempo real: ${wall.toFixed(0)} s · audio avanzado: ${media.toFixed(0)} s (${(100 * media / Math.max(wall, 1)).toFixed(1)} %)\n` +
+    `Mayor retraso entre muestras: ${worst.toFixed(1)} s · muestras con la ventana oculta: ${hidden}\n` +
+    `Eventos: ${events.map((e) => `${e.ev}@${e.at}(${e.vis})`).join(', ') || 'ninguno'}`;
+  show('audioout', (ok ? 'Sin cortes.\n' : 'Hubo cortes o retrasos.\n') + text, ok);
+  log('[audio] informe: ' + text.replace(/\n/g, ' | '));
+}
+let userPaused = false;
+$('play').onclick = async () => {
+  if (audio.paused) { userPaused = false; await audio.play().catch((e) => show('audioout', 'No se pudo reproducir: ' + e, false)); $('play').textContent = 'Pausa'; setupMedia(); }
+  else { userPaused = true; audio.pause(); $('play').textContent = 'Reproducir'; }
+};
+$('hide').onclick = () => { if (audio.paused) { show('audioout', 'Primero pulsa Reproducir.'); return; } invoke('hide_for', { secs: 360 }).then(report); };
+$('report').onclick = report;
+
+// (c)
+const mediaLog = [];
+function setupMedia() {
+  if (!('mediaSession' in navigator)) { show('mediaout', 'navigator.mediaSession no existe en este WebView2.', false); return; }
+  navigator.mediaSession.metadata = new MediaMetadata({ title: 'BitChord prueba', artist: 'Prototipo', album: 'ADR-014' });
+  for (const action of ['play', 'pause', 'nexttrack', 'previoustrack', 'stop']) {
+    try {
+      navigator.mediaSession.setActionHandler(action, () => {
+        mediaLog.push(`${new Date().toLocaleTimeString()}  ${action}`);
+        show('mediaout', 'Acciones recibidas desde Windows:\n' + mediaLog.join('\n'), true);
+        log(`[media] acción ${action}`);
+        if (action === 'play') { userPaused = false; audio.play(); $('play').textContent = 'Pausa'; }
+        if (action === 'pause' || action === 'stop') { userPaused = true; audio.pause(); $('play').textContent = 'Reproducir'; }
+      });
+    } catch (e) { log(`[media] ${action} no soportado: ${e}`); }
+  }
+  show('mediaout', 'mediaSession configurado. Esperando acciones desde Windows…');
+}
+
+// (a)
+$('loginEdge').onclick = () => invoke('open_login', { edge: true }).then(() => show('loginout', 'Ventana abierta (Edge). Inicia sesión y luego pulsa «Comprobar».')).catch((e) => show('loginout', 'Error: ' + e, false));
+$('login').onclick = () => invoke('open_login', { edge: false }).then(() => show('loginout', 'Ventana abierta. Inicia sesión y luego pulsa «Comprobar».')).catch((e) => show('loginout', 'Error: ' + e, false));
+$('check').onclick = async () => {
+  try {
+    const r = await invoke('check_login');
+    show('loginout', `${r.signedIn ? 'Sesión iniciada: hay SAPISID.' : 'Sin sesión todavía.'}\nURL: ${r.url}\nCookies (${r.cookieNames.length}): ${r.cookieNames.join(', ')}`, r.signedIn);
+  } catch (e) { show('loginout', 'Error: ' + e, false); }
+};
+</script>
+</body>
+</html>
