@@ -53,7 +53,9 @@ fn files(args: &[String]) -> Vec<PathBuf> {
 }
 
 /// Arranca `node rust/app-cases/fakes/<script>` y espera su «PORT <n>».
-fn start_fake(script: &str) -> Option<(std::process::Child, String)> {
+/// (Con `log`: el archivo donde el servidor falso guarda lo que recibe. Escribe «PORT <n>», que es
+/// la URL, o «VALUE <x>», el valor tal cual.)
+fn start_fake(script: &str, log: &Path) -> Option<(std::process::Child, String)> {
     use std::io::BufRead as _;
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("..")
@@ -62,14 +64,19 @@ fn start_fake(script: &str) -> Option<(std::process::Child, String)> {
         .join(script);
     let mut child = std::process::Command::new("node")
         .arg(path)
+        .arg(log)
         .stdout(std::process::Stdio::piped())
         .spawn()
         .ok()?;
     let out = child.stdout.take()?;
     let mut line = String::new();
     std::io::BufReader::new(out).read_line(&mut line).ok()?;
-    let port = line.trim().strip_prefix("PORT ")?.to_owned();
-    Some((child, format!("http://127.0.0.1:{port}")))
+    let line = line.trim();
+    if let Some(port) = line.strip_prefix("PORT ") {
+        return Some((child, format!("http://127.0.0.1:{port}")));
+    }
+    let value = line.strip_prefix("VALUE ")?.to_owned();
+    Some((child, value))
 }
 
 /// Recorta un mensaje de diferencia (los valores pueden ser letras enteras).
@@ -196,15 +203,18 @@ async fn main() {
             );
             continue;
         }
+        // Nunca el Discord de verdad: una tubería que no existe, salvo que el caso traiga la suya.
+        // (ipc-replay no tiene otros hilos leyendo el entorno a la vez.)
+        std::env::set_var("BITCHORD_DISCORD_PIPE", "bitchord-replay-sin-discord-");
         // `"fakes": {"VARIABLE": "script.mjs"}`: los mismos servidores falsos que en la grabación.
-        let mut fakes = Vec::new();
+        let mut fakes: Vec<(String, std::process::Child, PathBuf)> = Vec::new();
         if let Some(Value::Object(f)) = lines.first().and_then(|l| l.get("fakes")) {
             for (var, script) in f {
-                match start_fake(script.as_str().unwrap_or_default()) {
-                    Some((child, url)) => {
-                        // ipc-replay no tiene otros hilos leyendo el entorno a la vez.
-                        std::env::set_var(var, url);
-                        fakes.push(child);
+                let log = dir.join(format!("fake-{var}.log"));
+                match start_fake(script.as_str().unwrap_or_default(), &log) {
+                    Some((child, value)) => {
+                        std::env::set_var(var, value);
+                        fakes.push((var.clone(), child, log));
                     }
                     None => eprintln!("no se pudo arrancar el servidor falso {script}"),
                 }
@@ -215,11 +225,17 @@ async fn main() {
         bitchord::startup(&ctx, false);
         for rec in lines
             .iter()
-            .filter(|l| l.get("ch").is_some() || l.get("wait").is_some())
+            .filter(|l| l.get("ch").is_some() || l.get("wait").is_some() || l.get("send").is_some())
         {
             // `{"wait": ms}`: la grabación esperó ahí (a que terminara algo en segundo plano).
             if let Some(ms) = rec.get("wait").and_then(Value::as_u64) {
                 tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
+                continue;
+            }
+            // `{"send": canal, "arg": …}`: un ipcRenderer.send (sin respuesta).
+            if let Some(ch) = rec.get("send").and_then(Value::as_str) {
+                bitchord::send(&ctx, ch, &rec["arg"]);
+                tokio::task::yield_now().await;
                 continue;
             }
             let ch = rec["ch"].as_str().unwrap_or_default().to_string();
@@ -286,8 +302,59 @@ async fn main() {
                 disk.push((format!("{case}: {name}"), diff));
             }
         }
-        for mut c in fakes {
-            let _ = c.kill();
+        // `{"fakeLog": {"VARIABLE": [peticiones]}}`: lo que recibió cada servidor falso. Se compara
+        // como conjunto (las peticiones a la vez pueden llegar en otro orden) y se avisa si el orden
+        // cambia.
+        if !fakes.is_empty() {
+            tokio::time::sleep(std::time::Duration::from_millis(800)).await;
+        }
+        let want_logs = lines
+            .iter()
+            .find_map(|l| l.get("fakeLog"))
+            .cloned()
+            .unwrap_or(Value::Null);
+        let case = file
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        for (var, mut child, log) in fakes {
+            let _ = child.kill();
+            let got: Vec<Value> = std::fs::read_to_string(&log)
+                .unwrap_or_default()
+                .lines()
+                .filter_map(|l| serde_json::from_str(l).ok())
+                .collect();
+            let want: Vec<Value> = want_logs[&var].as_array().cloned().unwrap_or_default();
+            let key = |v: &Vec<Value>| {
+                let mut k: Vec<String> = v.iter().map(|x| x.to_string()).collect();
+                k.sort();
+                k
+            };
+            let verdict = if got == want {
+                None
+            } else if key(&got) == key(&want) {
+                println!("  (aviso) {case}: {var}: las mismas peticiones en otro orden");
+                None
+            } else {
+                let first = want
+                    .iter()
+                    .zip(&got)
+                    .position(|(a, b)| a != b)
+                    .unwrap_or(want.len().min(got.len()));
+                Some(format!(
+                    "{} grabadas, {} en Rust; primera distinta n.º {}: {}",
+                    want.len(),
+                    got.len(),
+                    first + 1,
+                    short(&match (want.get(first), got.get(first)) {
+                        (Some(a), Some(b)) => first_diff(a, b, "$").unwrap_or_default(),
+                        (Some(_), None) => "falta en Rust".into(),
+                        _ => "sobra en Rust".into(),
+                    })
+                ))
+            };
+            disk.push((format!("{case}: servidor falso {var}"), verdict));
+            std::env::remove_var(&var);
         }
         let _ = std::fs::remove_dir_all(&dir);
     }

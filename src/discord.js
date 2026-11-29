@@ -8,8 +8,11 @@ import path from 'node:path';
 const CLIENT_ID = '1557508206761091182';
 let sock = null, ready = false, connecting = false, enabled = false, pending = null, retryTimer = null;
 
+// Port a Rust (rama rust-port, ADR-029): BITCHORD_DISCORD_PIPE cambia el nombre de la tubería, para
+// que las pruebas hablen con un Discord falso y nunca con el de verdad.
+const PIPE = process.env.BITCHORD_DISCORD_PIPE || 'discord-ipc-';
 function pipePath(i) {
-  if (process.platform === 'win32') return `\\\\?\\pipe\\discord-ipc-${i}`;
+  if (process.platform === 'win32') return `\\\\?\\pipe\\${PIPE}${i}`;
   const base = process.env.XDG_RUNTIME_DIR || process.env.TMPDIR || process.env.TMP || '/tmp';
   return path.join(base, `discord-ipc-${i}`);
 }

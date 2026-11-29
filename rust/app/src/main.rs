@@ -73,13 +73,39 @@ async fn bc_raw(
 }
 
 /// `ipcRenderer.send`: `player-state` y `set-progress`. Sin respuesta.
+/// (async: el scrobbling lanza peticiones en el runtime de tokio.)
 #[tauri::command]
-fn bc_send(app: AppHandle, ch: String, arg: Value) {
-    if ch == "set-progress" {
-        let _ = app;
-        // Barra de progreso de la barra de tareas: grupo «ventana» (Win32, research/electron-to-tauri.md).
+async fn bc_send(
+    app: AppHandle,
+    ctx: State<'_, Ctx>,
+    ch: String,
+    arg: Value,
+) -> Result<(), String> {
+    bitchord::send(&ctx, &ch, &arg);
+    if ch == "player-state" {
+        // Título de la ventana, como `win.setTitle` en `main.js`.
+        let t = &arg["track"];
+        let title = if t.is_object() {
+            let artists: Vec<String> = t["artists"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|a| a["name"].as_str().unwrap_or_default().to_owned())
+                .collect();
+            format!(
+                "{} · {} — BitChord",
+                t["title"].as_str().unwrap_or_default(),
+                artists.join(", ")
+            )
+        } else {
+            "BitChord".to_owned()
+        };
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.set_title(&title);
+        }
     }
-    let _ = arg;
+    // set-progress (barra de progreso de la barra de tareas): grupo «Ventana y sistema».
+    Ok(())
 }
 
 /// Errores de la página, para `BITCHORD_UI_CHECK` (solo en desarrollo).
@@ -125,6 +151,15 @@ impl bitchord::Host for TauriHost {
         use tauri::Emitter;
         if let Some(app) = self.app.get() {
             let _ = app.emit(event, payload.clone());
+        }
+    }
+
+    fn open_external(&self, url: &str) {
+        use tauri_plugin_opener::OpenerExt;
+        if url.starts_with("http:") || url.starts_with("https:") {
+            if let Some(app) = self.app.get() {
+                let _ = app.opener().open_url(url, None::<&str>);
+            }
         }
     }
 

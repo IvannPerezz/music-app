@@ -492,6 +492,8 @@ app.whenReady().then(async () => {
   handle('webdav-rescan', () => rescanWebdav());
   // Integrations
   ipcMain.on('player-state', (_e, st) => {
+    // (Grabación del port a Rust: los send también, como {"send": canal, "arg": …}.)
+    if (IPC_RECORD) { try { fs.appendFileSync(IPC_RECORD, JSON.stringify({ send: 'player-state', arg: st ?? null }, ipcBytes) + '\n'); } catch {} }
     const was = playing;
     playing = !!st?.playing;
     if (was !== playing) {

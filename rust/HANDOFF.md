@@ -10,9 +10,13 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
   carga la barra lateral sin errores y se para en `home` (grupo YouTube).
 - Fallback: 589/744 llamadas grabadas (79,2 %).
 - Letras terminadas (salvo los 3 proveedores que dependen de Spotify y YouTube).
-- Siguiente: **Scrobbling y Discord** con servidores falsos (ADR-029), como `fakes/lrclib.mjs`:
-  un caso con `"fakes": {"VARIABLE": "script.mjs"}`, y la variable de la URL en `src/` (solo en
-  esta rama) y en Rust. Después WebDAV.
+- Scrobbling y Discord terminados (servidores falsos, ADR-029).
+- Siguiente: **WebDAV** (`src/sources/`), el último grupo de la ola 2. Después, parada de la ola
+  (ADR-005).
+- Servidores falsos: un caso con `"fakes": {"VARIABLE": "script.mjs"}`; el script escribe
+  «PORT n» o «VALUE x» y guarda lo recibido en el archivo de argv[2]; `ipc-replay` lo compara.
+- Discord: grabaciones y replay ponen `BITCHORD_DISCORD_PIPE` a una tubería que no existe, para
+  no tocar nunca el Discord de Iván. `tests/smoke.mjs` (sin tocar) sí puede conectarse a él.
 
 ## Ventanas
 

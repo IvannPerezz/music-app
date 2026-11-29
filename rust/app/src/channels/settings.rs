@@ -37,6 +37,9 @@ pub fn set(ctx: &Ctx, args: &[Value]) -> ChannelResult {
         ));
     }
     ctx.host.settings_changed(&patch, &before);
+    if let Some(on) = patch.get("discordRpc") {
+        ctx.discord.set_enabled(js::truthy(on));
+    }
     super::local::settings_changed(ctx, &patch, &before);
     Ok(next)
 }

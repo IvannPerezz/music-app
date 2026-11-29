@@ -1,0 +1,595 @@
+{
+ "mock": true,
+ "fakes": {
+  "BITCHORD_LISTENBRAINZ_URL": "scrobble.mjs",
+  "BITCHORD_LASTFM_URL": "scrobble.mjs",
+  "BITCHORD_DISCORD_PIPE": "discord.mjs"
+ },
+ "seed": {
+  "settings.json": "{\"discordRpc\":true,\"updateCheck\":false,\"listenbrainzToken\":\"buen-token\",\"lastfmApiKey\":\"clave-prueba\",\"lastfmSecret\":\"secreto-prueba\",\"lastfmSession\":\"sk-vieja\",\"lastfmUser\":\"viejo\"}"
+ },
+ "calls": [
+  [
+   "wait",
+   1500
+  ],
+  [
+   "listenbrainzValidate",
+   "buen-token"
+  ],
+  [
+   "listenbrainzValidate",
+   "malo"
+  ],
+  [
+   "lastfmFinish"
+  ],
+  [
+   "lastfmBegin"
+  ],
+  [
+   "lastfmFinish"
+  ],
+  [
+   "wait",
+   300
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 0,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 9,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 18,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 27,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 36,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 45,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 54,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 63,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 72,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 81,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 90,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 99,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 108,
+    "duration": 200
+   }
+  ],
+  [
+   "wait",
+   500
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": false,
+    "position": 108,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 150,
+    "duration": 200
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidA",
+     "title": "Canción A ñ 🎵",
+     "artists": [
+      {
+       "name": "Lúa Vega",
+       "id": "UC1"
+      },
+      {
+       "name": "Otro",
+       "id": null
+      }
+     ],
+     "album": {
+      "id": "MP1",
+      "name": "Álbum & co"
+     },
+     "duration": 200,
+     "thumb": "https://lh3.example.com/x.jpg"
+    },
+    "playing": true,
+    "position": 1,
+    "duration": 200
+   }
+  ],
+  [
+   "wait",
+   300
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "Lbbb",
+     "title": "Local corta",
+     "artists": [],
+     "local": true,
+     "duration": 20,
+     "thumb": "/cover/Lbbb"
+    },
+    "playing": true,
+    "position": 1,
+    "duration": 20
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "Lbbb",
+     "title": "Local corta",
+     "artists": [],
+     "local": true,
+     "duration": 20,
+     "thumb": "/cover/Lbbb"
+    },
+    "playing": true,
+    "position": 19,
+    "duration": 0
+   }
+  ],
+  [
+   "playerState",
+   {
+    "track": {
+     "kind": "track",
+     "id": "vidC",
+     "title": "",
+     "artists": [
+      {
+       "name": ""
+      }
+     ],
+     "album": null,
+     "duration": 0,
+     "thumb": null
+    },
+    "playing": true,
+    "position": 0,
+    "duration": null
+   }
+  ],
+  [
+   "playerState",
+   null
+  ],
+  [
+   "wait",
+   300
+  ],
+  [
+   "settingsSet",
+   {
+    "scrobblePercent": 100
+   }
+  ],
+  [
+   "lastfmLogout"
+  ],
+  [
+   "settingsSet",
+   {
+    "discordRpc": false
+   }
+  ],
+  [
+   "wait",
+   1000
+  ]
+ ],
+ "after": [
+  "settings.json"
+ ]
+}

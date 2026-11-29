@@ -5,6 +5,8 @@ import * as settings from './settings.js';
 import { tr } from './i18n.js';
 
 const artistOf = (t) => (t.artists || [])[0]?.name || '';
+// Port a Rust (rama rust-port, ADR-029): servidores falsos para las pruebas.
+const LB_URL = process.env.BITCHORD_LISTENBRAINZ_URL || 'https://api.listenbrainz.org';
 
 // ---------------------------------------------------------------- ListenBrainz
 async function lb(type, t, listenedAt) {
@@ -17,7 +19,7 @@ async function lb(type, t, listenedAt) {
       additional_info: { media_player: 'BitChord Desktop', submission_client: 'BitChord Desktop', music_service: 'music.youtube.com', origin_url: t.local ? undefined : `https://music.youtube.com/watch?v=${t.id}`, duration_ms: t.duration ? t.duration * 1000 : undefined },
     },
   }];
-  const r = await fetch('https://api.listenbrainz.org/1/submit-listens', {
+  const r = await fetch(`${LB_URL}/1/submit-listens`, {
     method: 'POST', headers: { Authorization: `Token ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ listen_type: type, payload }),
   });
@@ -25,13 +27,13 @@ async function lb(type, t, listenedAt) {
 }
 
 export async function validateListenBrainz(token) {
-  const r = await fetch('https://api.listenbrainz.org/1/validate-token', { headers: { Authorization: `Token ${token}` } });
+  const r = await fetch(`${LB_URL}/1/validate-token`, { headers: { Authorization: `Token ${token}` } });
   const j = await r.json().catch(() => ({}));
   return j.valid ? { ok: true, user: j.user_name } : { ok: false };
 }
 
 // ---------------------------------------------------------------- Last.fm
-const LFM = 'https://ws.audioscrobbler.com/2.0/';
+const LFM = process.env.BITCHORD_LASTFM_URL ? `${process.env.BITCHORD_LASTFM_URL}/2.0/` : 'https://ws.audioscrobbler.com/2.0/';
 function sign(params, secret) {
   const keys = Object.keys(params).filter((k) => k !== 'format' && k !== 'callback').sort();
   return crypto.createHash('md5').update(keys.map((k) => k + params[k]).join('') + secret, 'utf8').digest('hex');
@@ -53,7 +55,8 @@ let lfmToken = null;
 export async function lastfmBeginAuth() {
   const j = await lfmCall({ method: 'auth.getToken' });
   lfmToken = j.token;
-  await shell.openExternal(`https://www.last.fm/api/auth/?api_key=${settings.get('lastfmApiKey')}&token=${lfmToken}`);
+  // (Con la ventana oculta de las grabaciones no se abre el navegador.)
+  if (process.env.BITCHORD_HIDE_WINDOW !== '1') await shell.openExternal(`https://www.last.fm/api/auth/?api_key=${settings.get('lastfmApiKey')}&token=${lfmToken}`);
   return true;
 }
 export async function lastfmFinishAuth() {

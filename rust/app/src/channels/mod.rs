@@ -33,6 +33,10 @@ pub const PORTED: &[&str] = &[
     "local-folder-rescan",
     "lyrics",
     "spicy-test",
+    "listenbrainz-validate",
+    "lastfm-begin",
+    "lastfm-finish",
+    "lastfm-logout",
 ];
 
 fn arg(args: &[Value], i: usize) -> &Value {
@@ -68,6 +72,14 @@ pub async fn handle(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult
         }
         "spicy-test" if ctx.mock => Ok(crate::lyrics::mock_test_spicy(arg(args, 0))),
         "spicy-test" => Ok(crate::lyrics::test_spicy(arg(args, 0)).await),
+        "listenbrainz-validate" => crate::scrobble::validate_listenbrainz(arg(args, 0)).await,
+        "lastfm-begin" => crate::scrobble::lastfm_begin(ctx).await,
+        "lastfm-finish" => crate::scrobble::lastfm_finish(ctx).await,
+        "lastfm-logout" => {
+            ctx.settings()
+                .set(&serde_json::json!({ "lastfmSession": "", "lastfmUser": "" }));
+            Ok(Value::Bool(true))
+        }
         _ => return None,
     })
 }

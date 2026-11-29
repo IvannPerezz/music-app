@@ -50,6 +50,21 @@ pub async fn get(url: &str, headers: &[(&str, &str)], timeout: Duration) -> Opti
     Some(Response { status, body })
 }
 
+/// POST con cuerpo. Sin tiempo máximo propio (como `fetch` sin `signal`): el del cliente, 60 s.
+pub async fn post(url: &str, headers: &[(&str, &str)], body: String) -> Option<Response> {
+    let mut req = client()
+        .post(url)
+        .timeout(Duration::from_secs(60))
+        .body(body);
+    for (k, v) in headers {
+        req = req.header(*k, *v);
+    }
+    let r = req.send().await.ok()?;
+    let status = r.status().as_u16();
+    let body = r.bytes().await.ok()?.to_vec();
+    Some(Response { status, body })
+}
+
 /// Los enteros que JS no puede guardar exactos pasan a doble, como al hacer `JSON.parse`.
 pub fn js_numbers(v: Value) -> Value {
     match v {

@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 
 pub mod channels;
 pub mod collate;
+pub mod discord;
 pub mod http;
 pub mod i18n;
 pub mod images;
@@ -19,6 +20,7 @@ pub mod local;
 pub mod lyrics;
 pub mod media;
 pub mod nodepath;
+pub mod scrobble;
 pub mod settings;
 
 /// Prefijo del error de un canal sin portar.
@@ -55,6 +57,10 @@ pub trait Host: Send + Sync {
     fn open_path(&self, p: &str) {
         let _ = p;
     }
+    /// `shell.openExternal(url)`.
+    fn open_external(&self, url: &str) {
+        let _ = url;
+    }
 }
 
 /// Sin ventanas: los diálogos se cancelan y el reinicio no hace nada.
@@ -85,6 +91,8 @@ pub struct Ctx {
     settings: Arc<Mutex<settings::Settings>>,
     pub local: Arc<local::Local>,
     pub lyrics: Arc<lyrics::Cache>,
+    pub scrobbler: Arc<scrobble::Scrobbler>,
+    pub discord: Arc<discord::Discord>,
     pub host: Arc<dyn Host>,
 }
 
@@ -112,6 +120,8 @@ impl Ctx {
             settings: Arc::new(Mutex::new(settings)),
             local: Arc::new(local),
             lyrics: Arc::new(lyrics::Cache::default()),
+            scrobbler: Arc::new(scrobble::Scrobbler::default()),
+            discord: Arc::new(discord::Discord::default()),
             host,
         }
     }
@@ -139,6 +149,8 @@ fn default_user_data() -> PathBuf {
 /// Lo que `main.js` hace al arrancar, una vez cargado todo: vigilar las carpetas locales y, si
 /// hay, volver a escanearlas a los 4 s (`rescan_later`).
 pub fn startup(ctx: &Ctx, rescan_later: bool) {
+    let discord_on = js::truthy(&ctx.settings().get("discordRpc"));
+    ctx.discord.set_enabled(discord_on);
     channels::local::apply_watch(ctx);
     let has_folders = ctx
         .settings()
@@ -151,6 +163,15 @@ pub fn startup(ctx: &Ctx, rescan_later: bool) {
             tokio::time::sleep(std::time::Duration::from_secs(4)).await;
             channels::local::rescan(&c, None).await;
         });
+    }
+}
+
+/// `ipcRenderer.send` (`player-state`, `set-progress`): lo que `main.js` hace en `ipcMain.on`
+/// que es del backend. Lo de la ventana (título, botones de miniatura…) lo hace `main.rs`.
+pub fn send(ctx: &Ctx, ch: &str, arg: &serde_json::Value) {
+    if ch == "player-state" {
+        ctx.discord.update(arg);
+        scrobble::tick(ctx, arg);
     }
 }
 

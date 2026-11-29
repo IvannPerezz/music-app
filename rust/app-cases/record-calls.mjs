@@ -52,22 +52,30 @@ for (const name of names) {
   // "mock": false graba la app de verdad (con internet), para lo que el modo mock sustituye
   // (letras, ADR-029). La primera línea lo dice para que ipc-replay haga lo mismo.
   const mock = spec.mock !== false;
-  // "fakes": { "VARIABLE": "script.mjs" }: servidores falsos de rust/app-cases/fakes, cada uno en
-  // su puerto, cuya URL va en esa variable (ADR-029). ipc-replay arranca los mismos.
+  // "fakes": { "VARIABLE": "script.mjs" }: servidores falsos de rust/app-cases/fakes. Cada uno
+  // escribe «PORT n» (la variable es su URL) o «VALUE x» (la variable vale x), y guarda lo que
+  // recibe en un archivo, que acaba en la línea {"fakeLog": …} (ADR-029). ipc-replay hace lo mismo.
   const fakes = [];
   const fakeEnv = {};
+  const fakeLogs = {};
   for (const [name, script] of Object.entries(spec.fakes || {})) {
-    const child = spawn(process.execPath, [path.join(here, 'fakes', script)], { stdio: ['ignore', 'pipe', 'inherit'] });
-    const port = await new Promise((resolve, reject) => {
-      child.stdout.on('data', (d) => { const m = /PORT (\d+)/.exec(String(d)); if (m) resolve(m[1]); });
+    const logFile = path.join(userData, `fake-${name}.log`);
+    const child = spawn(process.execPath, [path.join(here, 'fakes', script), logFile], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const value = await new Promise((resolve, reject) => {
+      child.stdout.on('data', (d) => {
+        const p = /PORT (\d+)/.exec(String(d)); if (p) resolve(`http://127.0.0.1:${p[1]}`);
+        const v = /VALUE (\S+)/.exec(String(d)); if (v) resolve(v[1]);
+      });
       child.once('exit', () => reject(new Error(`${script} terminó sin puerto`)));
     });
     fakes.push(child);
-    fakeEnv[name] = `http://127.0.0.1:${port}`;
+    fakeEnv[name] = value;
+    fakeLogs[name] = logFile;
   }
   fs.writeFileSync(out, JSON.stringify({ seed: spec.seed || {}, mock, fakes: spec.fakes || {} }) + '\n');
   // BITCHORD_HIDE_WINDOW: la ventana no se muestra (main.js, rama rust-port).
-  const env = { ...process.env, ...fakeEnv, BITCHORD_HIDE_WINDOW: '1', BITCHORD_USERDATA: userData, BITCHORD_RECORD_IPC: out, BITCHORD_TEST_EXPORT: path.join(userData, 'prueba.bitchord') };
+  // BITCHORD_DISCORD_PIPE: nunca el Discord de verdad (src/discord.js), salvo un Discord falso.
+  const env = { ...process.env, BITCHORD_DISCORD_PIPE: 'bitchord-grabacion-sin-discord-', ...fakeEnv, BITCHORD_HIDE_WINDOW: '1', BITCHORD_USERDATA: userData, BITCHORD_RECORD_IPC: out, BITCHORD_TEST_EXPORT: path.join(userData, 'prueba.bitchord') };
   if (mock) env.BITCHORD_MOCK = '1'; else delete env.BITCHORD_MOCK;
   const app = await _electron.launch({ executablePath: createRequire(import.meta.url)('electron'), args: [root], env });
   const win = await app.firstWindow();
@@ -77,6 +85,8 @@ for (const name of names) {
     // ["wait", ms]: pausa (para que termine algo que la app hace sola, como un escaneo).
     // También queda en la grabación ({"wait": ms}) para que ipc-replay espere lo mismo.
     if (fn === 'wait') { fs.appendFileSync(out, JSON.stringify({ wait: args[0] }) + '\n'); await win.waitForTimeout(args[0]); continue; }
+    // (playerState es un ipcRenderer.send: main.js lo graba como {"send": canal, "arg": …}, también
+    // los que manda la propia interfaz.)
     await win.evaluate(([f, a]) => window.bc[f](...a), [fn, args]);
   }
   await win.waitForTimeout(300);
@@ -90,6 +100,13 @@ for (const name of names) {
   const keep = fs.readFileSync(out, 'utf8').trim().split('\n');
   const after = {};
   for (const f of spec.after || []) { try { after[f] = fs.readFileSync(path.join(userData, f), 'utf8'); } catch { after[f] = null; } }
+  if (spec.fakes) {
+    const fakeLog = {};
+    for (const [name, f] of Object.entries(fakeLogs)) {
+      try { fakeLog[name] = fs.readFileSync(f, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch { fakeLog[name] = []; }
+    }
+    keep.push(JSON.stringify({ fakeLog }));
+  }
   if (spec.after) keep.push(JSON.stringify({ after }));
   fs.writeFileSync(out, keep.join('\n') + '\n');
   // Los procesos hijos de Electron pueden tardar en soltar la carpeta: se borra si se puede.
