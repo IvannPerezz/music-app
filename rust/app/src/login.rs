@@ -96,6 +96,8 @@ pub async fn login(
     let done: Done = Arc::new(Mutex::new(Some(tx)));
     let d2 = done.clone();
     let hidden = std::env::var_os("BITCHORD_HIDE_WINDOW").is_some_and(|v| !v.is_empty());
+    // Para probar el login con la app oculta: solo esta ventana a la vista.
+    let hidden = hidden && std::env::var_os("BITCHORD_LOGIN_VISIBLE").is_none();
     let mut b = WebviewWindowBuilder::new(
         app,
         LABEL,
@@ -126,7 +128,10 @@ pub async fn login(
             }
         });
     });
-    if let Some(main) = app.get_webview_window("main") {
+    if let Some(main) = app
+        .get_webview_window("main")
+        .filter(|m| m.is_visible().unwrap_or(false))
+    {
         b = b.parent(&main).map_err(|e| e.to_string())?;
     }
     let w = b.build().map_err(|e| e.to_string())?;
