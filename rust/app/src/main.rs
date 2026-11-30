@@ -136,6 +136,7 @@ fn ui_check_report(app: AppHandle, report: Value) {
     app.exit(0);
 }
 
+mod login;
 mod ytweb;
 
 #[tauri::command]
@@ -241,6 +242,23 @@ impl bitchord::Host for TauriHost {
             let app = app.ok_or("la app aún no ha arrancado")?;
             yt.call(&app, &name, args).await
         })
+    }
+
+    fn login(
+        &self,
+        title: String,
+        data_dir: std::path::PathBuf,
+    ) -> bitchord::BoxFuture<Result<Option<String>, String>> {
+        let app = self.app.get().cloned();
+        Box::pin(async move {
+            let app = app.ok_or("la app aún no ha arrancado")?;
+            login::login(&app, &title, data_dir).await
+        })
+    }
+
+    fn clear_login(&self, data_dir: std::path::PathBuf) -> bitchord::BoxFuture<()> {
+        let app = self.app.get().cloned();
+        Box::pin(async move { login::clear(app.as_ref(), &data_dir).await })
     }
 
     fn pick_folder(&self, title: &str) -> Option<std::path::PathBuf> {

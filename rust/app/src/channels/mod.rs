@@ -92,7 +92,8 @@ fn arg(args: &[Value], i: usize) -> &Value {
 
 /// `None`: el canal no está portado.
 pub async fn handle(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult> {
-    const YT_ANY: [&str; 7] = [
+    const YT_ANY: [&str; 8] = [
+        "login",
         "yt-covers",
         "yt-cover-data",
         "yt-cover-remove",

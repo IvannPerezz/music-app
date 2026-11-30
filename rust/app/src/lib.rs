@@ -79,6 +79,17 @@ pub trait Host: Send + Sync {
     fn quit(&self, delay_ms: u64) {
         let _ = delay_ms;
     }
+    /// `auth.login(win)`: la ventana de inicio de sesión de Google (ADR-023), con sus datos en
+    /// `data_dir`. `Ok(None)` si se cierra sin sesión. Sin ventanas, «no portado».
+    fn login(&self, title: String, data_dir: PathBuf) -> BoxFuture<Result<Option<String>, String>> {
+        let _ = (title, data_dir);
+        Box::pin(async { Err(format!("{NOT_PORTED}login")) })
+    }
+    /// Lo que `auth.logout()` hace con `clearStorageData()`: borrar los datos de la ventana de login.
+    fn clear_login(&self, data_dir: PathBuf) -> BoxFuture<()> {
+        let _ = data_dir;
+        Box::pin(async {})
+    }
     /// Una función de `src/yt.js` en la ventana oculta de YouTube (ADR-030). Sin ventana (como en
     /// `ipc-replay`), «no portado».
     fn yt_call(&self, name: &str, args: Vec<Value>) -> BoxFuture<Result<Value, String>> {

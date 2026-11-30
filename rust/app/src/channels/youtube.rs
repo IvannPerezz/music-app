@@ -107,9 +107,26 @@ pub async fn handle_any(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelRe
             }
             Ok(Value::Null)
         }
+        "login" => {
+            let title = ctx.tr("Iniciar sesión con Google");
+            let cookie = match ctx.host.login(title, login_dir(ctx)).await {
+                Err(e) if e.starts_with(crate::NOT_PORTED) => return None,
+                Err(e) => return Some(Err(e)),
+                Ok(None) => return Some(Ok(Value::Null)),
+                Ok(Some(c)) => c,
+            };
+            if let Err(e) = ctx.auth.save_cookie(Some(&cookie)) {
+                return Some(Err(e));
+            }
+            if !ctx.mock {
+                configure(ctx).await;
+                return yt(ctx, "accountInfo", vec![]).await;
+            }
+            Ok(Value::Null)
+        }
         "logout" => {
             let _ = ctx.auth.save_cookie(None);
-            // (La sesión de la ventana de login se borra con el login de verdad.)
+            ctx.host.clear_login(login_dir(ctx)).await;
             if !ctx.mock {
                 configure(ctx).await;
             }
@@ -117,6 +134,11 @@ pub async fn handle_any(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelRe
         }
         _ => return None,
     })
+}
+
+/// Los datos de la ventana de login (la partición `persist:google-login` de Electron).
+fn login_dir(ctx: &Ctx) -> std::path::PathBuf {
+    ctx.user_data.join("google-login")
 }
 
 /// `settings.maxKbps(settings.get('streamQuality'))`.
