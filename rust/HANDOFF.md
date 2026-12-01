@@ -25,7 +25,8 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
 - Spotify (ADR-031): (a) mock y (b) Spotify falso hechos (`spotify.rs`, `rust/spotify-match-rs`
   con `rust-anything gate` en verde). Fallback: 11/994 (1,1 %; solo la copia de configuración).
   Prueba de humo regrabada (ADR-035) y OK. (c) hecho: `spotify_web.rs` (login en WebView2, token y
-  `seenOps` con `WebResourceRequested`), probado con Iván. Pendiente: (d) en vivo, solo lectura.
+  `seenOps` con `WebResourceRequested`), probado con Iván. (d): lectura en vivo OK (29 listas); falta comparar `count` (null en 28)
+  con Electron y, solo con permiso expreso, sincronizar una playlist de prueba.
   Probar el login: `BITCHORD_HIDE_WINDOW=1 BITCHORD_LOGIN_VISIBLE=1 BITCHORD_USERDATA=<tmp>
   BITCHORD_YT_CHECK=<salida> BITCHORD_YT_CHECK_IN=<llamadas .jsonl SIN BOM> BITCHORD_YT_CHECK_CH=...`.
 - `ytweb::shim` acepta `shims.js` con CRLF (Git en Windows lo saca así en un worktree nuevo).
