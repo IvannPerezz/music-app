@@ -26,7 +26,9 @@ fn repo_root() -> PathBuf {
 
 fn shim(name: &str) -> String {
     let marker = format!("//@@{name}\n");
+    // (Git en Windows puede sacar el archivo con CRLF: el marcador no se encontraría.)
     SHIMS_JS
+        .replace("\r\n", "\n")
         .split_once(&marker)
         .map(|(_, rest)| rest.split("//@@").next().unwrap_or_default().to_owned())
         .unwrap_or_default()

@@ -137,6 +137,7 @@ fn ui_check_report(app: AppHandle, report: Value) {
 }
 
 mod login;
+mod spotify_web;
 mod ytweb;
 
 #[tauri::command]
@@ -231,9 +232,39 @@ async fn yt_check(app: AppHandle, ctx: Ctx, out: std::path::PathBuf) {
 struct TauriHost {
     app: std::sync::OnceLock<AppHandle>,
     yt: Arc<ytweb::YtWeb>,
+    spotify: Arc<spotify_web::SpotifyWeb>,
 }
 
 impl bitchord::Host for TauriHost {
+    fn spotify_web(
+        &self,
+        what: &str,
+        dir: std::path::PathBuf,
+        arg: Value,
+    ) -> bitchord::BoxFuture<Result<Value, String>> {
+        let app = self.app.get().cloned();
+        let sp = self.spotify.clone();
+        let what = what.to_owned();
+        Box::pin(async move {
+            let app = app.ok_or("la app aún no ha arrancado")?;
+            match what.as_str() {
+                "signedIn" => sp.signed_in(&app, &dir).await.map(Value::Bool),
+                "seenOps" => Ok(sp.seen_ops()),
+                "token" => {
+                    let fresh = arg["fresh"].as_bool().unwrap_or(false);
+                    let error = arg["error"].as_str().unwrap_or_default().to_owned();
+                    sp.token(&app, &dir, fresh, error).await
+                }
+                "login" => {
+                    let title = arg["title"].as_str().unwrap_or_default().to_owned();
+                    sp.login(&app, &dir, &title).await.map(Value::Bool)
+                }
+                "logout" => sp.logout(&app, &dir).await.map(|_| Value::Null),
+                _ => Err(format!("spotify_web: {what}")),
+            }
+        })
+    }
+
     fn yt_call(&self, name: &str, args: Vec<Value>) -> bitchord::BoxFuture<Result<Value, String>> {
         let app = self.app.get().cloned();
         let yt = self.yt.clone();
@@ -337,6 +368,7 @@ fn main() {
     let host = Arc::new(TauriHost {
         app: std::sync::OnceLock::new(),
         yt: yt.clone(),
+        spotify: Arc::default(),
     });
     let ctx = Ctx::from_env(host.clone());
     yt.set_lang(&ctx.lang());

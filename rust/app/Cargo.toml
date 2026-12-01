@@ -40,6 +40,9 @@ tokio-stream = "0.1"
 bytes = "1"
 url = "2"
 spotify-match-rs = { path = "../spotify-match-rs" }
+# La misma versión que usa Tauri (wry): el evento WebResourceRequested de WebView2.
+webview2-com = "0.39"
+windows-core = "0.62"
 windows = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Security_Cryptography"] }
 base64 = "0.22"
 dirs = "6"

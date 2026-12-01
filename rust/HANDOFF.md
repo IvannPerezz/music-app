@@ -24,8 +24,11 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
   Fallback de las grabaciones: 137/861 (15,9 %).
 - Spotify (ADR-031): (a) mock y (b) Spotify falso hechos (`spotify.rs`, `rust/spotify-match-rs`
   con `rust-anything gate` en verde). Fallback: 11/994 (1,1 %; solo la copia de configuración).
-  Pendiente: volver a grabar la prueba de humo en el formato de ADR-035 (abre ventana: permiso),
-  (c) login y token en WebView2 (`Web::Real` en `spotify.rs` responde «no portado») y (d) en vivo.
+  Prueba de humo regrabada (ADR-035) y OK. (c) hecho: `spotify_web.rs` (login en WebView2, token y
+  `seenOps` con `WebResourceRequested`), probado con Iván. Pendiente: (d) en vivo, solo lectura.
+  Probar el login: `BITCHORD_HIDE_WINDOW=1 BITCHORD_LOGIN_VISIBLE=1 BITCHORD_USERDATA=<tmp>
+  BITCHORD_YT_CHECK=<salida> BITCHORD_YT_CHECK_IN=<llamadas .jsonl SIN BOM> BITCHORD_YT_CHECK_CH=...`.
+- `ytweb::shim` acepta `shims.js` con CRLF (Git en Windows lo saca así en un worktree nuevo).
   Después `download`, copia de configuración y «Ventana y sistema».
 - Funciones puras: `rust-anything bridge/record/gate` (como `rust/spotify-match-rs`, ADR-032).
 - Para el resto, `rust-anything gate` no se aplica: pide un crate de `bridge` y aquí la prueba es `ipc-replay`

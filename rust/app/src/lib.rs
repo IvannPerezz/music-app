@@ -92,6 +92,19 @@ pub trait Host: Send + Sync {
         let _ = data_dir;
         Box::pin(async {})
     }
+    /// `src/spotify-web.js` (ADR-033): `what` es `signedIn`, `token` (`{fresh, error}`), `login`
+    /// (`{title}`), `logout` o `seenOps`; los datos de las ventanas van en `data_dir`. Sin
+    /// ventanas, «no portado».
+    fn spotify_web(
+        &self,
+        what: &str,
+        data_dir: PathBuf,
+        arg: Value,
+    ) -> BoxFuture<Result<Value, String>> {
+        let _ = (data_dir, arg);
+        let what = what.to_owned();
+        Box::pin(async move { Err(format!("{NOT_PORTED}spotify {what}")) })
+    }
     /// Una función de `src/yt.js` en la ventana oculta de YouTube (ADR-030). Sin ventana (como en
     /// `ipc-replay`), «no portado».
     fn yt_call(&self, name: &str, args: Vec<Value>) -> BoxFuture<Result<Value, String>> {

@@ -64,8 +64,6 @@ pub struct Spotify {
     busy: Mutex<Option<Map<String, Value>>>,
     /// `cache` de `matchTrack`: clave → canción encontrada (o ninguna).
     matches: Mutex<Vec<(String, Value)>>,
-    /// `seenOps` de `src/spotify-web.js`: lo llena la ventana del reproductor web (parte c).
-    seen_ops: Mutex<Map<String, Value>>,
 }
 
 /// Lo que las pruebas ponen en el proceso principal (`globalThis.__mockSpotifyExtra`).
@@ -112,7 +110,6 @@ impl Spotify {
             cfg: Mutex::new(Cfg { rest, links }),
             busy: Mutex::new(None),
             matches: Mutex::new(Vec::new()),
-            seen_ops: Mutex::new(Map::new()),
         };
         // Vinculado con una app de desarrollador antes de la v0.6.50: hay que volver a entrar.
         let legacy = {
@@ -220,8 +217,21 @@ fn random() -> f64 {
 
 // ---------------------------------------------------------------- sesión (src/spotify-web.js)
 
-fn not_ported() -> String {
-    format!("{NOT_PORTED}spotify")
+/// Una función de la ventana de Spotify (`Host::spotify_web`, solo con el Spotify de verdad).
+async fn host_web(ctx: &Ctx, what: &str, arg: Value) -> Result<Value, String> {
+    let dir = ctx.user_data.join("spotify-login");
+    ctx.host.spotify_web(what, dir, arg).await
+}
+
+/// `web.seenOps`: las consultas que ha hecho el reproductor web (vacío sin él).
+async fn seen_ops(ctx: &Ctx) -> Map<String, Value> {
+    if ctx.spotify.web != Web::Real {
+        return Map::new();
+    }
+    match host_web(ctx, "seenOps", Value::Null).await {
+        Ok(Value::Object(m)) => m,
+        _ => Map::new(),
+    }
 }
 
 async fn fake_post(base: &str, path: &str) -> Result<bool, String> {
@@ -249,23 +259,34 @@ async fn signed_in(ctx: &Ctx) -> Result<bool, String> {
             let j = r.json().ok_or("Unexpected token in JSON")?;
             Ok(j["signedIn"] == Value::Bool(true))
         }
-        _ => Err(not_ported()),
+        Web::Real => Ok(host_web(ctx, "signedIn", Value::Null).await? == Value::Bool(true)),
+        Web::Mock => Ok(true),
     }
 }
 
 /// `web.token()`: `(bearer, clientToken)`.
-async fn token(ctx: &Ctx, _fresh: bool) -> Result<(String, Option<String>), String> {
-    match &ctx.spotify.web {
-        Web::Fake(_) => Ok(("token-falso".into(), Some("cliente-falso".into()))),
-        _ => Err(not_ported()),
+async fn token(ctx: &Ctx, fresh: bool) -> Result<(String, Option<String>), String> {
+    if ctx.spotify.web != Web::Real {
+        return Ok(("token-falso".into(), Some("cliente-falso".into())));
     }
+    let error = tr(
+        ctx,
+        "Spotify no ha respondido. Comprueba la conexión o vuelve a iniciar sesión en Spotify.",
+    );
+    let t = host_web(ctx, "token", json!({ "fresh": fresh, "error": error })).await?;
+    let client = t["clientToken"].as_str().map(str::to_owned);
+    Ok((js::to_display(&t["bearer"]), client))
 }
 
 /// `web.login()`: `true` si se inició sesión, `false` si se cerró la ventana.
 async fn login(ctx: &Ctx) -> Result<bool, String> {
     match &ctx.spotify.web {
         Web::Fake(base) => fake_post(base, "/login").await,
-        _ => Err(not_ported()),
+        Web::Real => {
+            let title = tr(ctx, "Iniciar sesión en Spotify");
+            Ok(host_web(ctx, "login", json!({ "title": title })).await? == Value::Bool(true))
+        }
+        Web::Mock => Ok(true),
     }
 }
 
@@ -274,7 +295,7 @@ async fn logout(ctx: &Ctx) -> Result<(), String> {
     match &ctx.spotify.web {
         Web::Fake(base) => fake_post(base, "/logout").await.map(|_| ()),
         Web::Mock => Ok(()),
-        Web::Real => Err(not_ported()),
+        Web::Real => host_web(ctx, "logout", Value::Null).await.map(|_| ()),
     }
 }
 
@@ -348,9 +369,7 @@ async fn profile(ctx: &Ctx) -> Option<Value> {
     }
     // Las consultas de la página aparecen en sus primeros segundos.
     sleep_ms(6000.0).await;
-    let hash = lock(&ctx.spotify.seen_ops)
-        .get("profileAttributes")
-        .cloned();
+    let hash = seen_ops(ctx).await.get("profileAttributes").cloned();
     let Some(hash) = hash else {
         eprintln!("[spotify] el reproductor web no pidió el perfil; sin nombre de usuario");
         return None;
@@ -395,9 +414,10 @@ async fn gql(ctx: &Ctx, op: &str, variables: Value, hash: Option<Value>) -> Resu
             ));
         }
         let (bearer, client) = token(ctx, tries > 0).await?;
+        let seen = seen_ops(ctx).await;
         let hash = hash
             .clone()
-            .or_else(|| lock(&ctx.spotify.seen_ops).get(op).cloned())
+            .or_else(|| seen.get(op).cloned())
             .unwrap_or_else(|| json!(OPS.iter().find(|(k, _)| *k == op).map(|(_, h)| *h)));
         let body = json!({ "variables": variables, "operationName": op, "extensions": { "persistedQuery": { "version": 1, "sha256Hash": hash } } });
         let auth = format!("Bearer {bearer}");
