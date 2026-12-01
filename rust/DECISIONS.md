@@ -282,3 +282,58 @@ Consequences: Lo que hace YouTube es lo mismo que en Electron, salvo: el descifr
 de 5 s (no hay `vm` con `timeout`), y la caché de youtubei.js en IndexedDB del webview en vez
 de archivos. Se comprueba en vivo, llamada a llamada contra Electron, como las letras (ADR-029).
 Para el instalador, los archivos que sirve `bcyt` se tendrán que empaquetar.
+
+## ADR-031: Spotify en cuatro partes
+Status: accepted (2026-12-01)
+Context: El grupo Spotify (`spotify-*`) mezcla lógica que se puede comprobar sin nadie (modo
+mock, lectura de la API GraphQL, emparejado con YouTube Music) con el inicio de sesión y el token
+del reproductor web, que necesitan la cuenta de Iván y una ventana visible.
+Decision: (a) modo mock; (b) la lectura de verdad (GraphQL, páginas, descripciones, emparejado,
+sincronización) contra un Spotify falso con un token falso, como ADR-029; (c) inicio de sesión y
+token en WebView2, con Iván; (d) pruebas en vivo con su cuenta. (a) y (b) sin pedir nada; antes
+de (c) se avisa.
+Consequences: `src/spotify-web.js` y `src/spotify-sync.js` aceptan en `rust-port` variables de
+entorno para el servidor falso y el token falso.
+
+## ADR-032: Las funciones puras de Spotify pasan por `bridge`/`gate`
+Status: accepted (2026-12-01). Aplica ADR-024 a Spotify.
+Context: `norm`, `similarity`, `artistScore` y `score` de `src/spotify-match.js` y `plainText`
+de `src/spotify-sync.js` no tocan nada de fuera, pero no se exportan, y `bridge` solo ve exports.
+Decision: En `rust-port` (nunca en `main`) se exportan esas funciones tal cual. Se portan con
+`rust-anything bridge --end-state scaffold`, `record`, `diff` y `gate`; el crate es una
+biblioteca de `rust/app`, que lo usa para `spotify-*`.
+Consequences: `rust-anything gate` se aplica de verdad a esa unidad. En el lift desaparecen sus
+bindings (scaffold).
+
+## ADR-033: Inicio de sesión de Spotify en WebView2 sin disfraz
+Status: accepted (2026-12-01). Como ADR-023 para Google.
+Context: En Electron la ventana se presenta como Chrome y, en las páginas de Google, como
+Firefox (`src/spotify-login-preload.cjs`). En WebView2 sin disfraz Google sí dejó entrar
+(ADR-023).
+Decision: WebView2 tal cual, sin cambiar la identidad ni el script de Firefox, con sus datos
+aparte (`spotify-login/` en la carpeta de datos). Si «Continuar con Google» falla, queda el
+inicio de sesión con correo y contraseña de Spotify.
+Consequences: `src/spotify-login-preload.cjs` pasa a `replaced`. Hay que probarlo con Iván.
+
+## ADR-034: Pruebas de Spotify en vivo: solo lectura salvo permiso
+Status: accepted (2026-12-01)
+Context: Leer las playlists y vincularlas «solo en BitChord» no escribe nada; sincronizar una
+copia escribe en la cuenta de YouTube Music de Iván.
+Decision: En vivo, solo lectura y vínculos «solo en BitChord», pidiendo permiso antes de cada
+prueba. Escribir en YouTube Music solo si Iván lo dice expresamente, y con una playlist de
+prueba.
+Consequences: La sincronización a YouTube Music se comprueba sobre todo con el servidor falso.
+
+## ADR-035: Llamadas a la vez y horas en `ipc-replay`
+Status: accepted (2026-12-01). Concreta ADR-007 para las grabaciones IPC.
+Context: Spotify sincroniza en segundo plano: la interfaz pide el estado mientras tanto, y las
+respuestas llevan `Date.now()` (`lastSync`, `?v=` de las portadas). Las grabaciones solo tenían
+el final de cada llamada, y la prueba de humo cambia `globalThis.__mockSpotifyExtra` sin IPC.
+Decision: `wrap()` (main.js, `rust-port`) graba también el comienzo de cada llamada
+(`{"start"}`) y los cambios de `__mockSpotifyExtra` (`{"global"}`); `ipc-replay` lanza cada
+llamada en su comienzo y la compara al llegar a su respuesta. Una hora de 13 cifras grabada y
+otra tomada por Rust durante la misma reproducción cuentan como iguales; una fecha anterior al
+comienzo del caso no (comprobado con un fallo sembrado).
+Consequences: Las grabaciones anteriores (`smoke-run2/3`) no tienen comienzos ni `global`: sus
+llamadas de Spotify durante la sincronización no cuadran hasta volver a grabar la prueba de humo
+(abre una ventana: con permiso de Iván).

@@ -114,9 +114,55 @@ fn text_diff(want: Option<&str>, got: Option<&str>) -> String {
     }
 }
 
+/// Cuándo empezó a reproducirse el caso actual (ms desde 1970).
+static CASE_T0: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(u64::MAX);
+
+/// Una hora tomada al grabar (`Date.now()`: 13 cifras, desde 2020) y otra tomada por Rust durante
+/// esta reproducción cuentan como la misma. Una fecha vieja (la de un archivo) nunca: Rust tiene
+/// que haberla tomado ahora.
+fn same_time(recorded: f64, got: f64) -> bool {
+    let t0 = CASE_T0.load(std::sync::atomic::Ordering::Relaxed) as f64;
+    let now = bitchord::js::now_ms() + 1000.0;
+    (1.58e12..now).contains(&recorded) && (t0..now).contains(&got) && got.fract() == 0.0
+}
+
+/// El texto con cada hora de 13 cifras que cumple `same_time` (Rust) o lo parece (grabado) como
+/// `<ms>`: `"/plcover/yt-x?v=1795919086179"`, `"lastSync":1795919086179` en un archivo.
+fn times_out(s: &str, rust: bool) -> String {
+    static RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    // INFALLIBLE: expresión fija.
+    let re = RE.get_or_init(|| {
+        regex::Regex::new(r"\b1[5-9][0-9]{11}\b").unwrap_or_else(|e| unreachable!("{e}"))
+    });
+    re.replace_all(s, |c: &regex::Captures| {
+        let n: f64 = c[0].parse().unwrap_or(0.0);
+        let ok = if rust {
+            same_time(1.6e12, n)
+        } else {
+            same_time(n, bitchord::js::now_ms())
+        };
+        if ok {
+            "<ms>".to_owned()
+        } else {
+            c[0].to_owned()
+        }
+    })
+    .into_owned()
+}
+
 /// Primera diferencia entre dos valores, como ruta JSON (`$.data.sidebar[3].on`).
 fn first_diff(a: &Value, b: &Value, path: &str) -> Option<String> {
     match (a, b) {
+        (Value::Number(x), Value::Number(y))
+            if x != y && same_time(x.as_f64().unwrap_or(0.0), y.as_f64().unwrap_or(0.0)) =>
+        {
+            None
+        }
+        (Value::String(x), Value::String(y))
+            if x != y && times_out(x, false) == times_out(y, true) =>
+        {
+            None
+        }
         (Value::Object(x), Value::Object(y)) => {
             for (k, v) in x {
                 match y.get(k) {
@@ -278,11 +324,38 @@ async fn main() {
         }
         let mut ctx = Ctx::new(&dir, mock, Arc::new(NullHost));
         ctx.test_export = Some(dir.join("prueba.bitchord"));
+        // Lo que un caso puso con `{"global"}` no pasa al siguiente.
+        bitchord::spotify::set_test_global("__mockSpotifyExtra", &Value::Null);
         bitchord::startup(&ctx, false);
-        for rec in lines
-            .iter()
-            .filter(|l| l.get("ch").is_some() || l.get("wait").is_some() || l.get("send").is_some())
-        {
+        CASE_T0.store(
+            bitchord::js::now_ms() as u64,
+            std::sync::atomic::Ordering::Relaxed,
+        );
+        // Llamadas lanzadas sin esperar (`{"start": canal, "args": …}`): su respuesta se compara al
+        // llegar a la línea con esa respuesta.
+        type Pending = (String, Value, tokio::task::JoinHandle<Value>);
+        let mut started: Vec<Pending> = Vec::new();
+        for rec in lines.iter().filter(|l| {
+            ["ch", "wait", "send", "start", "global"]
+                .iter()
+                .any(|k| l.get(*k).is_some())
+        }) {
+            if let Some(ch) = rec.get("start").and_then(Value::as_str) {
+                let (c, ch2) = (ctx.clone(), ch.to_owned());
+                let a: Vec<Value> = rec["args"].as_array().cloned().unwrap_or_default();
+                let args_v = Value::Array(a.clone());
+                if is_ported(ch) {
+                    let h = tokio::spawn(async move { dispatch(&c, &ch2, &a).await });
+                    started.push((ch.to_owned(), args_v, h));
+                    tokio::task::yield_now().await;
+                }
+                continue;
+            }
+            // `{"global": nombre, "value": …}`: lo que la prueba cambió en el proceso principal.
+            if let Some(name) = rec.get("global").and_then(Value::as_str) {
+                bitchord::spotify::set_test_global(name, &rec["value"]);
+                continue;
+            }
             // `{"wait": ms}`: la grabación esperó ahí (a que terminara algo en segundo plano).
             if let Some(ms) = rec.get("wait").and_then(Value::as_u64) {
                 tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
@@ -302,7 +375,14 @@ async fn main() {
             if !is_ported(&ch) {
                 continue;
             }
-            let got = dispatch(&ctx, &ch, &call_args).await;
+            let args_v = Value::Array(call_args.clone());
+            let got = match started
+                .iter()
+                .position(|(c, a, _)| *c == ch && *a == args_v)
+            {
+                Some(i) => started.remove(i).2.await.unwrap_or(Value::Null),
+                None => dispatch(&ctx, &ch, &call_args).await,
+            };
             // Un canal portado solo en modo mock responde «no portado» con YouTube de verdad:
             // cuenta como pendiente, no como diferencia.
             if got["ok"] == Value::Bool(false)
@@ -362,8 +442,10 @@ async fn main() {
                 .map(|s| s.to_string_lossy().into_owned())
                 .unwrap_or_default();
             for (name, want) in after {
-                let got = std::fs::read_to_string(dir.join(name)).ok();
-                let want = want.as_str().map(str::to_owned);
+                let got = std::fs::read_to_string(dir.join(name))
+                    .ok()
+                    .map(|g| times_out(&g, true));
+                let want = want.as_str().map(|w| times_out(w, false));
                 let diff = (got != want).then(|| text_diff(want.as_deref(), got.as_deref()));
                 disk.push((format!("{case}: {name}"), diff));
             }

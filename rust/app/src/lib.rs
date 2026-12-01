@@ -31,6 +31,7 @@ pub mod proxy;
 pub mod scrobble;
 pub mod settings;
 pub mod sources;
+pub mod spotify;
 pub mod updater;
 pub mod webdav;
 
@@ -139,6 +140,7 @@ pub struct Ctx {
     pub playlists: Arc<playlists::Playlists>,
     pub auth: Arc<auth::Auth>,
     pub sources: Arc<sources::Sources>,
+    pub spotify: Arc<spotify::Spotify>,
     pub host: Arc<dyn Host>,
 }
 
@@ -177,6 +179,7 @@ impl Ctx {
             playlists: Arc::new(playlists::Playlists::new(&user_data_for_new)),
             auth: Arc::new(auth::Auth::new(&user_data_for_new)),
             sources: Arc::new(sources::Sources::default()),
+            spotify: Arc::new(spotify::Spotify::load(&user_data_for_new, mock)),
             host,
         }
     }
@@ -224,6 +227,7 @@ pub fn startup(ctx: &Ctx, rescan_later: bool) {
             }
         });
     }
+    spotify::start_auto(ctx);
     channels::local::apply_watch(ctx);
     let has_folders = ctx
         .settings()

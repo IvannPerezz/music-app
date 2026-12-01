@@ -78,8 +78,17 @@ pub const PORTED: &[&str] = &[
     "yt-playlist-create",
     "yt-feedback",
     "canvas-for",
-    // (`yt-covers` ya responde, pero en la prueba de humo las portadas las crea la sincronización
-    // con Spotify: entra aquí cuando se porte Spotify.)
+    "yt-covers",
+    // Spotify: en mock y con el Spotify falso (ADR-031); con el de verdad, la sesión aún «no portado».
+    "spotify-status",
+    "spotify-connect",
+    "spotify-disconnect",
+    "spotify-playlists",
+    "spotify-link",
+    "spotify-view",
+    "spotify-unlink",
+    "spotify-sync",
+    "spotify-auto",
     "yt-cover-data",
     "yt-cover-remove",
     "login-cookie",
@@ -102,6 +111,9 @@ pub async fn handle(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult
         "login-cookie",
         "logout",
     ];
+    if ch.starts_with("spotify-") {
+        return crate::spotify::handle(ctx, ch, args).await;
+    }
     if YT_ANY.contains(&ch) {
         return youtube::handle_any(ctx, ch, args).await;
     }

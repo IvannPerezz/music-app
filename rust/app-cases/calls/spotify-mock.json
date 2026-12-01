@@ -1,0 +1,28 @@
+{
+  "seed": { "settings.json": "{\"discordRpc\":false,\"updateCheck\":false}" },
+  "calls": [
+    ["spotifyStatus"],
+    ["spotifyLink", "sp1", "Rock", "yt"],
+    ["spotifyConnect"],
+    ["spotifyPlaylists"],
+    ["spotifyLink", "sp1", "Rock en español", "yt"],
+    ["spotifyLink", "sp2", "Para correr", "view"],
+    ["spotifyLink", "__liked__", "Me gusta de Spotify"],
+    ["start", "spotifySync", null],
+    ["wait", 100],
+    ["spotifyStatus"],
+    ["wait", 12000],
+    ["spotifyView", "sp2"],
+    ["global", "__mockSpotifyExtra", { "sp1": 1, "sp2": 2 }],
+    ["spotifySync", ["sp1", "sp2"]],
+    ["spotifyView", "sp2"],
+    ["spotifySync", "sp1", { "force": true }],
+    ["spotifyStatus"],
+    ["spotifyAuto", 0],
+    ["spotifyUnlink", "__liked__"],
+    ["ytCovers"],
+    ["spotifyDisconnect"],
+    ["spotifyStatus"]
+  ],
+  "after": ["spotify.json"]
+}

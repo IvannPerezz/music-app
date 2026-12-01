@@ -1,0 +1,110 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/spotify-match.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "spotify-match-rs",
+  "exports": [
+    {
+      "name": "norm",
+      "file": "src/spotify-match.js",
+      "line": 5,
+      "params": [
+        {
+          "name": "s",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "similarity",
+      "file": "src/spotify-match.js",
+      "line": 13,
+      "params": [
+        {
+          "name": "a",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "b",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "artistScore",
+      "file": "src/spotify-match.js",
+      "line": 23,
+      "params": [
+        {
+          "name": "spotifyArtist",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "ytArtists",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "score",
+      "file": "src/spotify-match.js",
+      "line": 32,
+      "params": [
+        {
+          "name": "src",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "cand",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "matchTrack",
+      "file": "src/spotify-match.js",
+      "line": 47,
+      "reason": "recibe la función de búsqueda (un callback); la lleva rust/app"
+    }
+  ],
+  "end_state": "scaffold"
+}

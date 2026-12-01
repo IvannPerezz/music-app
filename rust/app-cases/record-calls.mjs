@@ -87,14 +87,27 @@ for (const name of names) {
   const win = await app.firstWindow();
   // Las llamadas que hace la propia interfaz al arrancar se quedan: pueden cambiar el estado.
   await win.waitForTimeout(1500);
+  const pending = [];
   for (const [fn, ...args] of spec.calls) {
     // ["wait", ms]: pausa (para que termine algo que la app hace sola, como un escaneo).
     // También queda en la grabación ({"wait": ms}) para que ipc-replay espere lo mismo.
     if (fn === 'wait') { fs.appendFileSync(out, JSON.stringify({ wait: args[0] }) + '\n'); await win.waitForTimeout(args[0]); continue; }
+    // ["start", fn, …args]: lanza la llamada sin esperarla (para llamar a otras mientras tanto).
+    // main.js graba su comienzo ({"start": canal, "args": …}); ipc-replay la lanza en ese punto y
+    // la compara al llegar a su respuesta.
+    if (fn === 'start') {
+      const [f, ...a] = args;
+      pending.push(win.evaluate(([g, b]) => window.bc[g](...b), [f, a]));
+      await win.waitForTimeout(50);
+      continue;
+    }
+    // ["global", nombre, valor]: lo que hacen las pruebas con app.evaluate (main.js lo graba).
+    if (fn === 'global') { await app.evaluate((_e, [n, v]) => { globalThis[n] = v; }, args); continue; }
     // (playerState es un ipcRenderer.send: main.js lo graba como {"send": canal, "arg": …}, también
     // los que manda la propia interfaz.)
     await win.evaluate(([f, a]) => window.bc[f](...a), [fn, args]);
   }
+  await Promise.all(pending);
   await win.waitForTimeout(300);
   // Sin cerrar la ventana: al cerrarla, main.js guarda `windowBounds` (grupo «Ventana y sistema»),
   // y lo que se compara aquí es solo lo que escriben las llamadas.

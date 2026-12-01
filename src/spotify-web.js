@@ -16,6 +16,10 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const GOOGLE_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0';
 const isGoogle = (url) => { try { return /(^|\.)google\.com$/.test(new URL(url).hostname); } catch { return false; } };
 const TOKEN_TTL = 40 * 60e3; // the web player's tokens last an hour
+// Port a Rust (rama rust-port, ADR-031): con BITCHORD_SPOTIFY_FAKE=<url> no hay ventanas ni
+// sesión de verdad: el token es fijo y el servidor falso dice si la sesión sigue (GET /signed-in).
+const FAKE = process.env.BITCHORD_SPOTIFY_FAKE || null;
+const FAKE_TOKEN = { bearer: 'token-falso', clientToken: 'cliente-falso', until: Infinity };
 
 let tokens = null; // { bearer, clientToken, until }
 let harvesting = null;
@@ -60,12 +64,14 @@ function ses() {
 
 /** Whether there's a Spotify session on this PC. */
 export async function signedIn() {
+  if (FAKE) return (await (await fetch(FAKE + '/signed-in')).json()).signedIn === true;
   const c = await ses().cookies.get({ name: 'sp_dc' }).catch(() => []);
   return c.some((x) => x.value);
 }
 
 /** Spotify's login page; resolves true once signed in, false if the window is closed. */
 export function login(parent) {
+  if (FAKE) return fetch(FAKE + '/login', { method: 'POST' }).then((r) => r.ok);
   return new Promise((resolve) => {
     const s = ses();
     const win = new BrowserWindow({
@@ -96,11 +102,13 @@ export function login(parent) {
 
 export async function logout() {
   tokens = null;
+  if (FAKE) { await fetch(FAKE + '/logout', { method: 'POST' }); return; }
   try { await ses().clearStorageData(); } catch {}
 }
 
 /** The web player's access token (and client token), minted by loading it in a hidden window. */
 export async function token({ fresh = false } = {}) {
+  if (FAKE) return FAKE_TOKEN;
   if (!fresh && tokens && tokens.until > Date.now()) return tokens;
   if (!harvesting) harvesting = harvest().finally(() => { harvesting = null; });
   return harvesting;

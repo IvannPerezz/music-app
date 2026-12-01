@@ -39,6 +39,7 @@ axum = "0.8"
 tokio-stream = "0.1"
 bytes = "1"
 url = "2"
+spotify-match-rs = { path = "../spotify-match-rs" }
 windows = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Security_Cryptography"] }
 base64 = "0.22"
 dirs = "6"

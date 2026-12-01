@@ -284,7 +284,23 @@ const recordIpc = (ch, args, res) => {
   try { fs.appendFileSync(IPC_RECORD, JSON.stringify({ ch, args, res }, ipcBytes) + '\n'); }
   catch (e) { console.error('[ipc-record]', e?.message || e); }
 };
+// Las pruebas cambian `globalThis.__mockSpotifyExtra` (canciones nuevas «en Spotify» en el mock):
+// cada cambio queda en la grabación como {"global": nombre, "value": …}, y ipc-replay hace lo mismo.
+if (IPC_RECORD) {
+  let extra;
+  Object.defineProperty(globalThis, '__mockSpotifyExtra', {
+    configurable: true,
+    get: () => extra,
+    set: (v) => {
+      extra = v;
+      try { fs.appendFileSync(IPC_RECORD, JSON.stringify({ global: '__mockSpotifyExtra', value: v ?? null }) + '\n'); } catch {}
+    },
+  });
+}
 const wrap = (fn, ch) => async (_e, ...args) => {
+  // También el comienzo ({"start": canal, "args"}): si otra llamada termina antes que esta,
+  // ipc-replay sabe que iban a la vez (p. ej. el estado de Spotify durante una sincronización).
+  if (IPC_RECORD) { try { fs.appendFileSync(IPC_RECORD, JSON.stringify({ start: ch, args }, ipcBytes) + '\n'); } catch {} }
   let res;
   try { await started; res = { ok: true, data: await fn(...args) }; }
   catch (e) {

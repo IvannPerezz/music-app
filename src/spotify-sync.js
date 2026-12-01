@@ -9,7 +9,10 @@ import { tr } from './i18n.js';
 import { matchTrack } from './spotify-match.js';
 import * as web from './spotify-web.js';
 
-const GQL = 'https://api-partner.spotify.com/pathfinder/v2/query';
+// Port a Rust (rama rust-port, ADR-031): BITCHORD_SPOTIFY_FAKE=<url> lee de un Spotify falso
+// (también en modo mock, donde YouTube Music sigue siendo el de src/mock.js).
+const FAKE = process.env.BITCHORD_SPOTIFY_FAKE || null;
+const GQL = (FAKE || 'https://api-partner.spotify.com') + '/pathfinder/v2/query';
 // Persisted queries of open.spotify.com (from the official BitChord app, October 2026). The ones the
 // web player itself uses are preferred when seen (web.seenOps), so a change on Spotify's side
 // doesn't break this.
@@ -21,7 +24,7 @@ const OPS = {
 const LIKED = '__liked__';
 const AUTO_EVERY = 6 * 3600e3;
 
-const MOCK = process.env.BITCHORD_MOCK === '1';
+const MOCK = process.env.BITCHORD_MOCK === '1' && !FAKE;
 
 let file = null;
 // { user: {id, name} | null (not linked), auto, links: [link] }
@@ -39,7 +42,7 @@ export function init(userData, d) {
   if ('clientId' in cfg || 'token' in cfg) { delete cfg.clientId; delete cfg.token; cfg.user = null; save(); }
   if (MOCK && process.env.BITCHORD_MOCK_SPOTIFY === '1') cfg = { ...cfg, user: { id: 'iv', name: 'Iván' } };
   // Auto update: a little after start, then every few hours.
-  setTimeout(() => autoSync(), MOCK ? 3e9 : 45e3);
+  setTimeout(() => autoSync(), MOCK || FAKE ? 3e9 : 45e3);
   setInterval(() => autoSync(), AUTO_EVERY).unref?.();
 }
 

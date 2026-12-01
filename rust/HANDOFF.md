@@ -22,9 +22,13 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
 - Login hecho (4d, `login.rs`); falta probarlo con Iván en una ventana visible.
 - Portadas animadas (4e) hechas: `canvas.rs`, `canvas-for` 38/38 (servidor falso) y 8/8 en vivo.
   Fallback de las grabaciones: 137/861 (15,9 %).
-- Siguiente: Spotify (necesita la sesión de Iván en una ventana visible: pedir permiso antes).
+- Spotify (ADR-031): (a) mock y (b) Spotify falso hechos (`spotify.rs`, `rust/spotify-match-rs`
+  con `rust-anything gate` en verde). Fallback: 11/994 (1,1 %; solo la copia de configuración).
+  Pendiente: volver a grabar la prueba de humo en el formato de ADR-035 (abre ventana: permiso),
+  (c) login y token en WebView2 (`Web::Real` en `spotify.rs` responde «no portado») y (d) en vivo.
   Después `download`, copia de configuración y «Ventana y sistema».
-- `rust-anything gate` no se aplica: pide un crate de `bridge` y aquí la prueba es `ipc-replay`
+- Funciones puras: `rust-anything bridge/record/gate` (como `rust/spotify-match-rs`, ADR-032).
+- Para el resto, `rust-anything gate` no se aplica: pide un crate de `bridge` y aquí la prueba es `ipc-replay`
   más fmt, clippy y tests (ADR-024, ADR-026). Esos son el «gate» de cada grupo.
 - Probar sin ventanas: `BITCHORD_HIDE_WINDOW=1` y lanzar el .exe de desarrollo con
   `Start-Process -WindowStyle Hidden` (si no, sale su consola). `BITCHORD_YT_CHECK=<salida>` y

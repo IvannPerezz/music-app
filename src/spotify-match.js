@@ -1,7 +1,8 @@
 // Finds a Spotify song on YouTube Music: Spotify only gives title / artist / album, so each one is
 // searched and the results are scored by how well they match.
 
-const norm = (s) => String(s || '').toLowerCase()
+// Exportadas solo en rust-port (ADR-032), para portarlas con rust-anything bridge.
+export const norm = (s) => String(s || '').toLowerCase()
   .normalize('NFD').replace(/\p{M}/gu, '')
   .replace(/\s*[\(\[][^\)\]]*(remaster|version|versión|live|en vivo|edit|mix|feat|ft\.?|with)[^\)\]]*[\)\]]/g, ' ')
   .replace(/\s+-\s+.*(remaster|version|live|edit|mix).*$/g, ' ')
@@ -9,7 +10,7 @@ const norm = (s) => String(s || '').toLowerCase()
   .replace(/&/g, ' and ')
   .replace(/[^a-z0-9]+/g, ' ').trim();
 
-function similarity(a, b) {
+export function similarity(a, b) {
   a = norm(a); b = norm(b);
   if (!a || !b) return 0;
   if (a === b) return 1;
@@ -19,7 +20,7 @@ function similarity(a, b) {
   return (2 * inter) / (A.size + B.size);
 }
 
-function artistScore(spotifyArtist, ytArtists) {
+export function artistScore(spotifyArtist, ytArtists) {
   const wanted = spotifyArtist.split(/,|&| x | y /i).map((s) => s.trim()).filter(Boolean);
   const names = ytArtists.map((a) => a.name);
   if (!wanted.length || !names.length) return 0;
@@ -28,7 +29,7 @@ function artistScore(spotifyArtist, ytArtists) {
   return best;
 }
 
-function score(src, cand) {
+export function score(src, cand) {
   const t = similarity(src.title, cand.title);
   const a = artistScore(src.artist, cand.artists || []);
   const al = src.album && cand.album?.name ? similarity(src.album, cand.album.name) : 0.5;

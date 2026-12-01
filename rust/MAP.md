@@ -32,6 +32,11 @@ antes de portarla. El estado medido está en `PORT_MAP.md` (`rust-anything map -
 - ADR-021 Alternativa si Google bloquea el login en WebView2
 - ADR-022 Se quita la opción "GPU dedicada"
 - ADR-023 Login de Google en WebView2 sin disfraz de Firefox
+- ADR-031 Spotify en cuatro partes
+- ADR-032 Las funciones puras de Spotify pasan por `bridge`/`gate`
+- ADR-033 Inicio de sesión de Spotify en WebView2 sin disfraz
+- ADR-034 Pruebas de Spotify en vivo: solo lectura salvo permiso
+- ADR-035 Llamadas a la vez y horas en `ipc-replay`
 
 ## Prototipos (ADR-014), antes de cualquier unidad
 
@@ -60,7 +65,7 @@ tests/smoke.mjs`). Estados: `open`, `claimed by <sesión> <fecha>`, `done`, `wai
 | 3 | Descargas (índice) | `downloads`, `download-cancel/remove/show`, `choose-folder` | `src/downloads.js` | done (2026-11-29): `calls/downloads-index.json` (archivos en la carpeta de datos con `$USERDATA`) OK, también los archivos borrados y `downloads.json`. |
 | 3 | Remux y etiquetas | (sin canal: lo usa `download`) | `src/mux/` | done (2026-11-29): `rust/app/src/mux.rs`, 71 casos sintéticos (`fixtures/mux-cases.mjs`) iguales byte a byte; test `js_outputs` con `BITCHORD_MUX_DIR`. |
 | 4 | Descargar (`download`) | `download` | `src/downloads.js` → `run()` | open: necesita `resolveStream` (YouTube) |
-| 4 | Spotify | `spotify-*` | `src/spotify-web.js`, `src/spotify-sync.js`, `src/spotify-match.js` | open: la sincronización busca y crea playlists con `yt.*` (después de YouTube) |
+| 4 | Spotify | `spotify-*` | `src/spotify-web.js`, `src/spotify-sync.js`, `src/spotify-match.js` | claimed by sesión 2026-12-01 (ADR-031). (a) y (b) hechas: `spotify.rs`; puntuación en `rust/spotify-match-rs` (`rust-anything gate` pasa, 881/881 exactos, ADR-032). `calls/spotify-mock.json` y `calls/spotify-fake.json` (`fakes/spotify.mjs`, puerto 47874; 86 peticiones iguales): los 9 canales OK y `spotify.json` igual. Falta: volver a grabar la prueba de humo (ADR-035), (c) login y token en WebView2 y (d) en vivo. |
 | 3 | Actualizaciones | `update-*` | `src/updater.js` | done (2026-11-29) en parte: `update-check` igual (mock y GitHub falso, `fakes/github.mjs`); `update-download/install` solo en modo mock. Lo real queda «no portado» hasta decidir cómo se publica la app de Tauri (ADR-020). |
 | 4a | YouTube en modo mock | los mismos canales | `src/mock.js` → `mock_yt.rs`; `src/playlists.js` → `playlists.rs`; cookie de `src/auth.js` → `auth.rs` | done (2026-11-29): la prueba de humo coincide en todos (home 23/23, account-playlists 38/38…). `yt-covers` responde pero sus grabaciones esperan a Spotify. |
 | 4b | YouTube de verdad (catálogo) | `home`, `search`, `suggestions`, `album`, `playlist`, `artist`, `up-next`, `account*`, `library`, `history`, `rate`, `yt-*`, `yt-status`, `login-cookie`, `logout` | `src/yt.js` en la ventana oculta (ADR-030) | en curso (2026-11-29): funciona sin sesión. En vivo contra Electron, 9/13 llamadas iguales; las otras 4 difieren igual entre dos pasadas de Electron (variación de YouTube). Sin probar: con la sesión de Iván, `library`, `history`, `rate`, escribir en la cuenta. |
