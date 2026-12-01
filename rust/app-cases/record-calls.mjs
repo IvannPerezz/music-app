@@ -126,6 +126,25 @@ for (const name of names) {
     }
     keep.push(JSON.stringify({ fakeLog }));
   }
+  // "afterHash": archivos binarios (audio, portadas): su SHA-1, o null si no existen. En los .opus,
+  // el número de serie Ogg (al azar en webmToOggOpus) y el CRC de cada página van a cero antes.
+  const oggNorm = (b) => {
+    for (let i = 0; i + 27 <= b.length && b.toString('latin1', i, i + 4) === 'OggS';) {
+      b.fill(0, i + 14, i + 18); b.fill(0, i + 22, i + 26);
+      const n = b[i + 26]; let len = 27 + n;
+      for (let k = 0; k < n; k++) len += b[i + 27 + k];
+      i += len;
+    }
+    return b;
+  };
+  const afterHash = {};
+  for (const f of spec.afterHash || []) {
+    try {
+      const b = fs.readFileSync(path.join(userData, f));
+      afterHash[f] = crypto.createHash('sha1').update(f.endsWith('.opus') ? oggNorm(b) : b).digest('hex');
+    } catch { afterHash[f] = null; }
+  }
+  if (spec.afterHash) keep.push(JSON.stringify({ afterHash }));
   if (spec.after) keep.push(JSON.stringify({ after }));
   fs.writeFileSync(out, keep.join('\n') + '\n');
   // Los procesos hijos de Electron pueden tardar en soltar la carpeta: se borra si se puede.

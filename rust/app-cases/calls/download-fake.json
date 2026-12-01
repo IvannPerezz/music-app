@@ -1,0 +1,262 @@
+{
+ "fakes": {
+  "BITCHORD_DOWNLOAD_FAKE": "download.mjs"
+ },
+ "env": {
+  "BITCHORD_LRCLIB_URL": "http://127.0.0.1:47875"
+ },
+ "seed": {
+  "settings.json": "{\"discordRpc\":false,\"updateCheck\":false,\"downloadDir\":\"$USERDATA\\\\musica\",\"downloadFormat\":\"opus\",\"downloadQuality\":\"high\"}"
+ },
+ "calls": [
+  [
+   "downloads"
+  ],
+  [
+   "download",
+   [
+    {
+     "id": "opus1",
+     "title": "Con letra",
+     "artists": [
+      {
+       "name": "Lúa Vega"
+      },
+      {
+       "name": "Otro"
+      }
+     ],
+     "album": {
+      "name": "Disco"
+     },
+     "thumb": "http://127.0.0.1:47875/thumb/jpg=w120-h120-l90-rj",
+     "duration": 10,
+     "_k": "x"
+    },
+    {
+     "id": "opus1",
+     "title": "repetida"
+    },
+    {
+     "id": "Llocal",
+     "title": "local"
+    },
+    null,
+    {
+     "title": "sin id"
+    }
+   ]
+  ],
+  [
+   "wait",
+   3000
+  ],
+  [
+   "download",
+   [
+    {
+     "id": "m4a1",
+     "title": "Solo texto: <raro>?",
+     "artists": [
+      {
+       "name": "Ñu"
+      }
+     ],
+     "album": null,
+     "thumb": "http://127.0.0.1:47875/thumb/png=w60-h60"
+    }
+   ]
+  ],
+  [
+   "wait",
+   2000
+  ],
+  [
+   "download",
+   [
+    {
+     "id": "refuse",
+     "title": "Rechazo",
+     "artists": [],
+     "thumb": "data:image/png;base64,AAAA"
+    }
+   ]
+  ],
+  [
+   "wait",
+   3000
+  ],
+  [
+   "download",
+   [
+    {
+     "id": "refuse2",
+     "title": "Rechazo dos",
+     "artists": [
+      {
+       "name": "A"
+      }
+     ]
+    }
+   ]
+  ],
+  [
+   "wait",
+   6500
+  ],
+  [
+   "download",
+   [
+    {
+     "id": "e500",
+     "title": "Error",
+     "artists": [
+      {
+       "name": "B"
+      }
+     ]
+    }
+   ]
+  ],
+  [
+   "wait",
+   6500
+  ],
+  [
+   "download",
+   [
+    {
+     "id": "full200",
+     "title": "Entera. . ",
+     "artists": [
+      {
+       "name": "C"
+      }
+     ],
+     "thumb": "http://127.0.0.1:47875/thumb/x=w1-h1-p"
+    }
+   ]
+  ],
+  [
+   "wait",
+   1500
+  ],
+  [
+   "download",
+   [
+    {
+     "id": "badresolve",
+     "title": "Mal",
+     "artists": [
+      {
+       "name": "D"
+      }
+     ]
+    }
+   ]
+  ],
+  [
+   "wait",
+   1000
+  ],
+  [
+   "downloads"
+  ],
+  [
+   "download",
+   [
+    {
+     "id": "dup2",
+     "title": "Con letra",
+     "artists": [
+      {
+       "name": "Lúa Vega"
+      }
+     ]
+    }
+   ]
+  ],
+  [
+   "wait",
+   2000
+  ],
+  [
+   "download",
+   [
+    {
+     "id": "dup3",
+     "title": "Con letra",
+     "artists": [
+      {
+       "name": "Lúa Vega"
+      }
+     ]
+    }
+   ]
+  ],
+  [
+   "wait",
+   2000
+  ],
+  [
+   "download",
+   [
+    {
+     "id": "slow",
+     "title": "Lenta"
+    },
+    {
+     "id": "slow2",
+     "title": "Lenta dos"
+    },
+    {
+     "id": "slow3",
+     "title": "Lenta tres"
+    }
+   ]
+  ],
+  [
+   "downloadCancel",
+   "slow3"
+  ],
+  [
+   "downloads"
+  ],
+  [
+   "wait",
+   4000
+  ],
+  [
+   "downloads"
+  ],
+  [
+   "downloadCancel",
+   "nope"
+  ],
+  [
+   "downloadRemove",
+   "m4a1"
+  ],
+  [
+   "downloadRemove",
+   "nope"
+  ],
+  [
+   "downloads"
+  ]
+ ],
+ "after": [
+  "downloads.json"
+ ],
+ "afterHash": [
+  "musica/Lúa Vega - Con letra.opus",
+  "musica/Lúa Vega - Con letra.lrc",
+  "musica/Lúa Vega - Con letra.m4a",
+  "musica/Lúa Vega - Con letra (2).m4a",
+  "musica/Ñu - Solo texto raro.m4a",
+  "musica/Rechazo.opus",
+  "musica/C - Entera.m4a",
+  "covers/opus1.jpg",
+  "covers/m4a1.jpg"
+ ]
+}

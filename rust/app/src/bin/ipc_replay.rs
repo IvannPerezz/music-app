@@ -114,6 +114,18 @@ fn text_diff(want: Option<&str>, got: Option<&str>) -> String {
     }
 }
 
+/// El número de serie Ogg (al azar) y el CRC de cada página a cero, como en `record-calls.mjs`.
+fn ogg_norm(b: &mut [u8]) {
+    let mut i = 0;
+    while i + 27 <= b.len() && &b[i..i + 4] == b"OggS" {
+        b[i + 14..i + 18].fill(0);
+        b[i + 22..i + 26].fill(0);
+        let n = usize::from(b[i + 26]);
+        let segs = b.get(i + 27..i + 27 + n).unwrap_or_default();
+        i += 27 + n + segs.iter().map(|x| usize::from(*x)).sum::<usize>();
+    }
+}
+
 /// Cuándo empezó a reproducirse el caso actual (ms desde 1970).
 static CASE_T0: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(u64::MAX);
 
@@ -432,6 +444,32 @@ async fn main() {
                     }
                     st.first_diff.get_or_insert(short(&d));
                 }
+            }
+        }
+        // `{"afterHash": {"<archivo>": "<sha1>" | null}}`: archivos binarios (audio, portadas).
+        if let Some(Value::Object(hashes)) = lines.iter().find_map(|l| l.get("afterHash")) {
+            use sha1::Digest as _;
+            let case = file
+                .file_stem()
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            for (name, want) in hashes {
+                let got = std::fs::read(dir.join(name)).ok().map(|mut b| {
+                    if name.ends_with(".opus") {
+                        ogg_norm(&mut b);
+                    }
+                    sha1::Sha1::digest(&b)
+                        .iter()
+                        .map(|x| format!("{x:02x}"))
+                        .collect::<String>()
+                });
+                let want = want.as_str().map(str::to_owned);
+                let diff = (got != want).then(|| match (&want, &got) {
+                    (Some(_), None) => "no existe en Rust".to_owned(),
+                    (None, Some(_)) => "Rust lo escribe y el original no".to_owned(),
+                    _ => "contenido distinto".to_owned(),
+                });
+                disk.push((format!("{case}: {name}"), diff));
             }
         }
         // Última línea opcional `{"after": {"<archivo>": "<contenido>" | null}}`: lo que quedó

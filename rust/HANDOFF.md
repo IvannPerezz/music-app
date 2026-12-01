@@ -30,7 +30,8 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
   Probar el login: `BITCHORD_HIDE_WINDOW=1 BITCHORD_LOGIN_VISIBLE=1 BITCHORD_USERDATA=<tmp>
   BITCHORD_YT_CHECK=<salida> BITCHORD_YT_CHECK_IN=<llamadas .jsonl SIN BOM> BITCHORD_YT_CHECK_CH=...`.
 - `ytweb::shim` acepta `shims.js` con CRLF (Git en Windows lo saca así en un worktree nuevo).
-  Después `download`, copia de configuración y «Ventana y sistema».
+- Descargas (`download`) hechas (ADR-036). Fallback: 11/1238 (0,9 %, solo la copia de
+  configuración). Siguiente: copia de configuración y «Ventana y sistema».
 - Funciones puras: `rust-anything bridge/record/gate` (como `rust/spotify-match-rs`, ADR-032).
 - Para el resto, `rust-anything gate` no se aplica: pide un crate de `bridge` y aquí la prueba es `ipc-replay`
   más fmt, clippy y tests (ADR-024, ADR-026). Esos son el «gate» de cada grupo.

@@ -337,3 +337,16 @@ comienzo del caso no (comprobado con un fallo sembrado).
 Consequences: Las grabaciones anteriores (`smoke-run2/3`) no tienen comienzos ni `global`: sus
 llamadas de Spotify durante la sincronización no cuadran hasta volver a grabar la prueba de humo
 (abre una ventana: con permiso de Iván).
+
+## ADR-036: Descargas con un YouTube falso y archivos comparados por hash
+Status: accepted (2026-12-01). Como ADR-029 para `download`.
+Context: `src/downloads.js` importa `yt.js` y `lyrics.js` de verdad también en modo mock, y el
+resultado son archivos binarios (Ogg Opus con número de serie al azar, M4A, carátulas).
+Decision: En `rust-port`, `BITCHORD_DOWNLOAD_FAKE=<url>` hace que `resolveStream` y
+`markRefused` vayan a un servidor falso (`fakes/download.mjs`, puerto 47875) que sirve como
+audio las entradas deterministas de `fixtures/mux-cases.mjs`, las carátulas y lrclib. Los casos
+comparan los archivos por SHA-1 (`"afterHash"`); en los `.opus`, con el número de serie y el CRC
+de cada página Ogg a cero.
+Consequences: Comprobado con un fallo sembrado (la etiqueta `encoder` del M4A). La descarga de
+verdad (googlevideo con las cabeceras del cliente) usa el mismo código con `src/yt.js` en su
+ventana, sin probar aún en vivo.

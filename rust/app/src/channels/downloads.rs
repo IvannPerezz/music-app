@@ -1,4 +1,4 @@
-//! Grupo «Descargas» (`main.js`, `src/downloads.js`), sin `download` (espera al grupo YouTube).
+//! Grupo «Descargas» (`main.js`, `src/downloads.js`).
 
 use serde_json::{json, Value};
 
@@ -19,8 +19,15 @@ pub fn downloads(ctx: &Ctx) -> ChannelResult {
     Ok(list(ctx))
 }
 
-/// `download-cancel`: sin descargas en curso (llegan con YouTube), no hay nada que cancelar.
-pub fn cancel(_ctx: &Ctx, _args: &[Value]) -> ChannelResult {
+/// `download`: a la cola (dos a la vez).
+pub fn download(ctx: &Ctx, args: &[Value]) -> ChannelResult {
+    crate::downloads::enqueue(ctx, args.first().unwrap_or(&Value::Null))?;
+    Ok(Value::Bool(true))
+}
+
+/// `download-cancel`.
+pub fn cancel(ctx: &Ctx, args: &[Value]) -> ChannelResult {
+    crate::downloads::cancel(ctx, &arg_str(args, 0));
     Ok(undefined())
 }
 

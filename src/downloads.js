@@ -9,6 +9,17 @@ import { tagMp4 } from './mux/mp4-tag.js';
 import { fetchLyrics } from './lyrics.js';
 import { tr } from './i18n.js';
 
+// Port a Rust (rama rust-port, ADR-036): BITCHORD_DOWNLOAD_FAKE=<url> pide resolveStream y
+// markRefused a un servidor falso (rust/app-cases/fakes/download.mjs) en lugar de a YouTube.
+const FAKE = process.env.BITCHORD_DOWNLOAD_FAKE || null;
+const fakePost = (p, body) => fetch(FAKE + p, { method: 'POST', body: JSON.stringify(body) });
+const resolve = !FAKE ? resolveStream : async (id, opts) => {
+  const r = await fakePost('/resolve', { id, ...opts });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+};
+const refused = !FAKE ? markRefused : (id, client) => { fakePost('/refused', { id, client }).catch(() => {}); };
+
 let indexFile = null;
 let coverDir = null;
 let index = {}; // videoId -> entry
@@ -98,7 +109,7 @@ async function run(job) {
   job.status = 'resolving'; emit();
   const format = settings.get('downloadFormat');
   const maxKbps = settings.maxKbps(settings.get('downloadQuality'));
-  let stream = await resolveStream(t.id, { maxKbps, prefer: format === 'm4a' ? 'm4a' : 'opus', fresh: true });
+  let stream = await resolve(t.id, { maxKbps, prefer: format === 'm4a' ? 'm4a' : 'opus', fresh: true });
   job.status = 'downloading'; emit();
   job.abort = new AbortController();
 
@@ -114,8 +125,8 @@ async function run(job) {
       if (++tries > 3) throw new Error(tr('HTTP {status} al descargar', { status: r.status }));
       if (r.status === 403 && stream.clientName) {
         // Refused past the authorisation boundary: same format from another client.
-        markRefused(t.id, stream.clientName);
-        const next = await resolveStream(t.id, { maxKbps, itag: stream.itag, fresh: true }).catch(() => null);
+        refused(t.id, stream.clientName);
+        const next = await resolve(t.id, { maxKbps, itag: stream.itag, fresh: true }).catch(() => null);
         if (next && next.size === stream.size) { stream = next; continue; }
       }
       await new Promise((ok) => setTimeout(ok, 800 * tries));
