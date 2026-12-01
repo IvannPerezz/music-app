@@ -157,6 +157,8 @@ pub async fn handle(ctx: &Ctx, ch: &str, args: &[Value]) -> Option<ChannelResult
         "lyrics" => {
             return crate::lyrics::fetch_lyrics(&ctx.lyrics, arg(args, 0), arg(args, 1)).await
         }
+        // En modo mock lo responde `youtube::handle_mock` (BITCHORD_MOCK_CANVAS).
+        "canvas-for" => Ok(crate::canvas::canvas_for(ctx, arg(args, 0)).await),
         "spicy-test" if ctx.mock => Ok(crate::lyrics::mock_test_spicy(arg(args, 0))),
         "spicy-test" => Ok(crate::lyrics::test_spicy(arg(args, 0)).await),
         "listenbrainz-validate" => crate::scrobble::validate_listenbrainz(arg(args, 0)).await,

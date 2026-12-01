@@ -1,0 +1,14 @@
+{
+  "mock": false,
+  "seed": { "settings.json": "{\"discordRpc\":false,\"updateCheck\":false}" },
+  "calls": [
+    ["canvasFor", { "id": "l1", "title": "Anti-Hero", "artist": "Taylor Swift", "album": "Midnights" }],
+    ["canvasFor", { "id": "l2", "title": "BIRDS OF A FEATHER", "artist": "Billie Eilish", "album": "HIT ME HARD AND SOFT" }],
+    ["canvasFor", { "id": "l3", "title": "Blinding Lights (Official Video)", "artist": "The Weeknd", "album": "After Hours" }],
+    ["canvasFor", { "id": "l4", "title": "DtMF", "artist": "Bad Bunny", "album": "DeBÍ TiRAR MáS FOToS" }],
+    ["canvasFor", { "id": "l5", "title": "DESPECHÁ", "artist": "ROSALÍA", "album": "MOTOMAMI +" }],
+    ["canvasFor", { "id": "l6", "title": "Houdini", "artist": "Dua Lipa", "album": "Radical Optimism" }],
+    ["canvasFor", { "id": "l7", "title": "Bohemian Rhapsody", "artist": "Queen", "album": "A Night at the Opera" }],
+    ["canvasFor", { "id": "l8", "title": "Canción que no existe zzqx", "artist": "Nadie Nunca", "album": null }]
+  ]
+}

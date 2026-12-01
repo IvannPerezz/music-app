@@ -3,7 +3,7 @@
 Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anything`
 (guía `whole-app.md`), adaptado por ADR-024 a ADR-026.
 
-## Dónde está el port (2026-11-29)
+## Dónde está el port (2026-12-01)
 
 - Prototipos de ADR-014: los cuatro pasan (`MAP.md`, sección Prototipos).
 - Ola 0 (esqueleto), ola 1 (Ajustes) y Música local (ola 2) terminadas. La interfaz en Tauri
@@ -20,7 +20,12 @@ Para una sesión nueva: lee `MAP.md` y después esto. Carga el skill `rust-anyth
   `bcyt`, `rust/app/src/ytweb/`). Catálogo sin sesión comprobado en vivo contra Electron.
 - Audio hecho (4c): `potoken.rs`, `sources.rs`, `proxy.rs`; suena con YouTube de verdad.
 - Login hecho (4d, `login.rs`); falta probarlo con Iván en una ventana visible.
-- Siguiente: canvas (4e) y Spotify. Probar con la sesión de Iván solo con su permiso.
+- Portadas animadas (4e) hechas: `canvas.rs`, `canvas-for` 38/38 (servidor falso) y 8/8 en vivo.
+  Fallback de las grabaciones: 137/861 (15,9 %).
+- Siguiente: Spotify (necesita la sesión de Iván en una ventana visible: pedir permiso antes).
+  Después `download`, copia de configuración y «Ventana y sistema».
+- `rust-anything gate` no se aplica: pide un crate de `bridge` y aquí la prueba es `ipc-replay`
+  más fmt, clippy y tests (ADR-024, ADR-026). Esos son el «gate» de cada grupo.
 - Probar sin ventanas: `BITCHORD_HIDE_WINDOW=1` y lanzar el .exe de desarrollo con
   `Start-Process -WindowStyle Hidden` (si no, sale su consola). `BITCHORD_YT_CHECK=<salida>` y
   `BITCHORD_YT_CHECK_IN=<grabación>` + `BITCHORD_YT_CHECK_CH=<canales>` repiten llamadas grabadas;
@@ -56,6 +61,9 @@ Tauri y `tests/smoke.mjs` sí abren ventana: avisa antes.
 6. Comprueba la interfaz: `BITCHORD_UI_CHECK=<json> BITCHORD_MOCK=1 BITCHORD_USERDATA=<tmp>
    target/debug/bitchord.exe` escribe el estado de la página y sale.
 7. Marca el grupo `done` en `MAP.md` con el resultado de `ipc-replay`.
+
+En una sesión nueva en otro checkout: `node_modules` puede ser un enlace (junction) al de `main` si
+`package-lock.json` es igual (`git diff origin/main -- package-lock.json`).
 
 Para grabar más casos: `BITCHORD_RECORD_IPC=<archivo.jsonl> node tests/smoke.mjs` desde la raíz
 del repo (necesita `npm ci` y el binario de Electron: `node node_modules/electron/install.js`).

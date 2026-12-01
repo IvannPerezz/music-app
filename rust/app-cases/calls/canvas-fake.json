@@ -1,0 +1,25 @@
+{
+  "mock": false,
+  "fakes": { "BITCHORD_CANVAS_URL": "canvas.mjs" },
+  "seed": { "settings.json": "{\"discordRpc\":false,\"updateCheck\":false}" },
+  "calls": [
+    ["canvasFor", { "id": "c1", "title": "Luz de Neón (Official Video)", "artist": "Ana Sol, Beto", "album": "Noches" }],
+    ["canvasFor", { "id": "c1", "title": "otra cosa", "artist": "da igual", "album": null }],
+    ["canvasFor", { "id": "c3", "title": "Marea", "artist": "Mar Alta", "album": "Olas" }],
+    ["canvasFor", { "id": "c4", "title": "Cuarzo [4K Video]", "artist": "Gema ft. Roca", "album": "Minas" }],
+    ["canvasFor", { "title": "Garden [Lyrics] | Official Video", "artist": "Taylor Lane, Rio", "album": null }],
+    ["canvasFor", { "id": "c6", "title": "Roto (from \"Film\")", "artist": "Vidrio x Cristal", "album": "" }],
+    ["canvasFor", { "id": "c7", "title": "Vacío ñ & co/x 🎵", "artist": "A+B featuring C", "album": "Álbum ÷ (Deluxe)" }],
+    ["canvasFor", { "id": "c8", "title": "Ceniza", "artist": "Fuego × Agua with Tierra", "album": null }],
+    ["canvasFor", { "id": "c9", "title": "Humo blanco", "artist": "Chimenea", "album": "Disco" }],
+    ["canvasFor", { "id": "c10", "title": "Bruma", "artist": "Niebla", "album": "Valle" }],
+    ["canvasFor", { "id": "c11", "title": "Nada Aquí", "artist": "Nadie & Nadie", "album": "Nada" }],
+    ["canvasFor", { "id": "c12", "title": "", "artist": "x" }],
+    ["canvasFor", null],
+    ["canvasFor", { "title": "Garden [Lyrics] | Official Video", "artist": "Taylor Lane, Rio", "album": "cambia" }],
+    ["canvasFor", { "id": 5, "title": "Cinco", "artist": "Num" }],
+    ["canvasFor", { "id": "5", "title": "Cinco", "artist": "Num" }],
+    ["canvasFor", { "id": 5, "title": "Cinco", "artist": "Num" }],
+    ["canvasFor", { "id": "", "title": 42, "artist": "Num", "album": "Humo" }]
+  ]
+}

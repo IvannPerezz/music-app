@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use serde_json::{json, Value};
 
 pub mod auth;
+pub mod canvas;
 pub mod channels;
 pub mod collate;
 pub mod discord;

@@ -12,3 +12,6 @@ ipc/calls-local-lib.jsonl
 ipc/calls-lyrics-live.jsonl
 # YouTube en vivo (ADR-030): solo vale justo después de grabarlo; se compara con compare-live.mjs.
 ipc/calls-youtube-live.jsonl
+# Portadas animadas en vivo (Apple, Tidal, comunidad): las URLs cambian; solo vale justo después
+# de grabarla: node rust/app-cases/record-calls.mjs canvas-live y luego ipc-replay --vivo <archivo>.
+ipc/calls-canvas-live.jsonl

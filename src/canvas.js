@@ -8,6 +8,13 @@
 // animated cover": the still artwork is always there underneath.
 import { tr } from './i18n.js';
 
+// Port a Rust (rama rust-port, ADR-029): BITCHORD_CANVAS_URL apunta Apple, Tidal y la lista de la
+// comunidad a un servidor falso (rust/app-cases/fakes/canvas.mjs).
+const FAKE = process.env.BITCHORD_CANVAS_URL;
+const APPLE_WEB = FAKE ? FAKE + '/apple' : 'https://music.apple.com';
+const TIDAL = FAKE ? FAKE + '/tidal' : 'https://api.tidal.com';
+const COMMUNITY = FAKE ? FAKE + '/community/canvas.json' : 'https://vivimusicanvas.mkmdevilmi.workers.dev/canvas.json';
+
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36';
 let country = 'us';
 export function configure({ countryCode } = {}) {
@@ -36,7 +43,7 @@ const isCompilation = (name) => COMPILATION.some((m) => String(name || '').toLow
 // ---------------------------------------------------------------- Apple Music
 // Needs the read-only token the web player mints for anonymous visitors: read from its JS bundle,
 // the way the browser gets it, and kept until shortly before it expires.
-const AMP = 'https://amp-api.music.apple.com/v1/catalog';
+const AMP = (FAKE ? FAKE + '/amp' : 'https://amp-api.music.apple.com') + '/v1/catalog';
 let apple = { token: null, until: 0, retryAt: 0, rejected: new Set() };
 
 async function appleToken() {
@@ -44,10 +51,10 @@ async function appleToken() {
   if (apple.token && now < apple.until - 60e3) return apple.token;
   if (now < apple.retryAt) return null;
   try {
-    const html = await (await get('https://music.apple.com/us/browse')).text();
+    const html = await (await get(APPLE_WEB + '/us/browse')).text();
     const scripts = [...new Set(html.match(/\/assets\/index(?:-legacy)?[~-][A-Za-z0-9_-]+\.js/g) || [])];
     for (const p of scripts) {
-      const js = await (await get('https://music.apple.com' + p)).text();
+      const js = await (await get(APPLE_WEB + p)).text();
       const jwts = [...new Set(js.match(/ey[A-Za-z0-9_-]+\.ey[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g) || [])].filter((j) => !apple.rejected.has(j));
       const read = (j) => { try { const [h, b] = j.split('.').slice(0, 2).map((x) => Buffer.from(x, 'base64url').toString()); return { h, b, exp: +(/"exp"\s*:\s*(\d+)/.exec(b)?.[1] || 0) * 1000 }; } catch { return null; } };
       const cands = jwts.map((j) => ({ j, ...read(j) })).filter((c) => c.exp > now);
@@ -137,7 +144,7 @@ async function appleSearch(title, artist, album) {
 // Square video covers on a lot of what Apple misses, through Tidal's public embed token.
 async function tidalSearch(title, artist, album) {
   const q = album ? `${album} ${artist} ${title}` : `${artist} ${title}`;
-  const r = await get(`https://api.tidal.com/v1/search?query=${encodeURIComponent(q)}&limit=10&types=TRACKS&countryCode=${country.toUpperCase()}`, { 'X-Tidal-Token': 'vNVdglQOjFJJGG2U' });
+  const r = await get(`${TIDAL}/v1/search?query=${encodeURIComponent(q)}&limit=10&types=TRACKS&countryCode=${country.toUpperCase()}`, { 'X-Tidal-Token': 'vNVdglQOjFJJGG2U' });
   if (!r.ok) return null;
   for (const t of (await r.json())?.tracks?.items || []) {
     if (norm(t.title) !== norm(title)) continue;
@@ -156,7 +163,7 @@ let community = { items: [], at: 0 };
 async function communitySearch(title, artist, album) {
   if (!community.items.length || Date.now() - community.at > 30 * 60e3) {
     community.at = Date.now();
-    try { const j = await (await get('https://vivimusicanvas.mkmdevilmi.workers.dev/canvas.json')).json(); if (j?.items?.length) community.items = j.items; } catch {}
+    try { const j = await (await get(COMMUNITY)).json(); if (j?.items?.length) community.items = j.items; } catch {}
   }
   const wt = norm(title), wa = norm(artist), wal = norm(album);
   const hit = community.items.find((e) => {
